@@ -1,0 +1,6 @@
+{
+  "name": "中国之旅 — Your Chinese Adventure",
+  "description": "An atmospheric, interactive traditional Chinese city adventure for university students studying New HSK Course 1, Lessons 5 and 6.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

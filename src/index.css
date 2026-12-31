@@ -1,0 +1,393 @@
+@import "tailwindcss";
+
+@theme {
+  --color-imperial: #8F2028;
+  --color-imperial-bright: #A92831;
+  --color-gold: #D5A34A;
+  --color-gold-soft: #E5C17B;
+  --color-jade: #182D2B;
+  --color-jade-deep: #10201E;
+  --color-cream: #F1E5CC;
+  --color-ink: #29231F;
+  --color-terracotta: #B96842;
+
+  --font-display: "Cinzel", Georgia, serif;
+  --font-chinese: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #10201E;
+    color: #F1E5CC;
+    font-family: var(--font-sans);
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid #D5A34A;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-chinese {
+  font-family: var(--font-chinese);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Atmospheric animations — compositor-only (transform & opacity) */
+@keyframes float-lantern {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes drift-fog {
+  0% {
+    transform: translateX(-4%) scale(1.06);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translateX(4%) scale(1.08);
+    opacity: 0.42;
+  }
+  100% {
+    transform: translateX(-4%) scale(1.06);
+    opacity: 0.28;
+  }
+}
+
+@keyframes ember-rise {
+  0% {
+    transform: translateY(0px) translateX(0px) scale(0.9);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(-160px) translateX(22px) scale(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes scene-arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes door-left-open {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-102%);
+  }
+}
+
+@keyframes door-right-open {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(102%);
+  }
+}
+
+@keyframes slow-pan {
+  0%, 100% {
+    transform: scale(1.025) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.05) translate3d(-0.6%, -0.4%, 0);
+  }
+}
+
+.animate-float-lantern {
+  animation: float-lantern 4.2s ease-in-out infinite;
+}
+
+.animate-drift-fog {
+  animation: drift-fog 18s ease-in-out infinite;
+}
+
+.animate-ember {
+  animation: ember-rise 9s linear infinite;
+}
+
+.animate-scene-arrive {
+  animation: scene-arrive 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-door-left {
+  animation: door-left-open 560ms cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+
+.animate-door-right {
+  animation: door-right-open 560ms cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+
+.animate-slow-pan {
+  animation: slow-pan 28s ease-in-out infinite;
+}
+
+/* Silk parchment surface texture via subtle layered gradients */
+.silk-surface {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(213, 163, 74, 0.10), transparent 45%),
+    linear-gradient(180deg, rgba(241, 229, 204, 0.96) 0%, rgba(232, 216, 184, 0.95) 100%);
+  color: #29231F;
+}
+
+.lacquer-surface {
+  background:
+    radial-gradient(circle at 80% 0%, rgba(143, 32, 40, 0.16), transparent 48%),
+    linear-gradient(180deg, rgba(24, 45, 43, 0.92) 0%, rgba(16, 32, 30, 0.95) 100%);
+  color: #F1E5CC;
+}
+
+/* Traditional corner key ornament linework */
+.gold-hairline {
+  border-color: rgba(213, 163, 74, 0.36);
+}
+
+.imperial-shadow {
+  box-shadow:
+    0 14px 40px -12px rgba(16, 32, 30, 0.72),
+    0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Custom subtle scrollbars */
+.adventure-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.adventure-scroll::-webkit-scrollbar-track {
+  background: rgba(16, 32, 30, 0.4);
+}
+
+.adventure-scroll::-webkit-scrollbar-thumb {
+  background: rgba(213, 163, 74, 0.45);
+  border-radius: 3px;
+}
+
+.adventure-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(213, 163, 74, 0.7);
+}
+
+/* Adventure-game 3D flip & tactile motion utilities */
+.flip-card {
+  perspective: 1000px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+@keyframes char-idle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes hotspot-pulse {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes sound-wave {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes seal-stamp {
+  0% {
+    transform: scale(1.9) rotate(-14deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(0.95) rotate(-5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-6deg);
+    opacity: 1;
+  }
+}
+
+@keyframes pop-discover {
+  0% {
+    transform: scale(0.92) translateY(8px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-char-idle {
+  animation: char-idle 4.8s ease-in-out infinite;
+}
+
+.animate-hotspot-pulse {
+  animation: hotspot-pulse 2.2s ease-out infinite;
+}
+
+.animate-wave {
+  animation: sound-wave 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-seal-stamp {
+  animation: seal-stamp 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pop-discover {
+  animation: pop-discover 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes leg-swing-left {
+  0%, 100% {
+    transform: rotate(-20deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(22deg) translateY(-1.5px);
+  }
+}
+
+@keyframes leg-swing-right {
+  0%, 100% {
+    transform: rotate(22deg) translateY(-1.5px);
+  }
+  50% {
+    transform: rotate(-20deg) translateY(0px);
+  }
+}
+
+@keyframes ripple-fade {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes pedestrian-drift {
+  0% {
+    transform: translateX(-140px);
+  }
+  100% {
+    transform: translateX(1740px);
+  }
+}
+
+.animate-leg-left {
+  transform-origin: top center;
+  animation: leg-swing-left 360ms ease-in-out infinite;
+}
+
+.animate-leg-right {
+  transform-origin: top center;
+  animation: leg-swing-right 360ms ease-in-out infinite;
+}
+
+.animate-ripple {
+  animation: ripple-fade 620ms ease-out forwards;
+}
+
+.animate-pedestrian {
+  animation: pedestrian-drift 38s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-lantern,
+  .animate-drift-fog,
+  .animate-ember,
+  .animate-scene-arrive,
+  .animate-door-left,
+  .animate-door-right,
+  .animate-slow-pan,
+  .animate-char-idle,
+  .animate-hotspot-pulse,
+  .animate-wave,
+  .animate-seal-stamp,
+  .animate-pop-discover,
+  .animate-leg-left,
+  .animate-leg-right,
+  .animate-ripple,
+  .animate-pedestrian {
+    animation: none !important;
+  }
+
+  .flip-card-inner {
+    transition: none !important;
+  }
+}
