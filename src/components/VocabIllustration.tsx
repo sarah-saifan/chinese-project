@@ -10,7 +10,7 @@ interface VocabIllustrationProps {
  * Hand-crafted woodblock-inspired SVG emblems matching the existing Chinese palette
  * so every vocabulary item features an authentic, resilient cultural illustration.
  */
-export const VocabIllustration: React.FC<VocabIllustrationProps> = ({
+export const VocabIllustration: React.FC<VocabIllustrationProps> = React.memo(({
   id,
   accent = 'jade',
   size = 'md',
@@ -291,4 +291,5 @@ export const VocabIllustration: React.FC<VocabIllustrationProps> = ({
       </svg>
     </div>
   );
-};
+});
+VocabIllustration.displayName = 'VocabIllustration';

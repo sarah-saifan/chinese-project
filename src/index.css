@@ -143,7 +143,7 @@
 }
 
 .animate-scene-arrive {
-  animation: scene-arrive 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: scene-arrive 650ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .animate-door-left {
@@ -389,6 +389,126 @@
   animation: mismatch-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
+@keyframes balloon-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.4deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1.4deg);
+  }
+}
+
+@keyframes balloon-pop {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(1.22);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes portal-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes portal-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes typing-dot {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes glow-breathe {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes stage-curtain-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-balloon-bob {
+  animation: balloon-bob 4.8s ease-in-out infinite;
+}
+
+.animate-balloon-pop {
+  animation: balloon-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-portal-spin {
+  animation: portal-spin 64s linear infinite;
+}
+
+.animate-portal-spin-reverse {
+  animation: portal-spin-reverse 46s linear infinite;
+}
+
+.animate-typing-dot {
+  animation: typing-dot 1.2s ease-in-out infinite;
+}
+
+.animate-glow-breathe {
+  animation: glow-breathe 3.8s ease-in-out infinite;
+}
+
+.animate-stage-in {
+  animation: stage-curtain-in 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.woodblock-tile {
+  background:
+    linear-gradient(180deg, rgba(255, 248, 232, 0.96) 0%, rgba(235, 214, 174, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -2px 0 rgba(88, 56, 26, 0.25),
+    0 6px 14px rgba(0, 0, 0, 0.42);
+}
+
+.woodblock-tile-locked {
+  background:
+    linear-gradient(180deg, rgba(35, 62, 58, 0.96) 0%, rgba(20, 39, 36, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(229, 193, 123, 0.4),
+    0 6px 14px rgba(0, 0, 0, 0.48);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-lantern,
   .animate-drift-fog,
@@ -406,7 +526,14 @@
   .animate-leg-right,
   .animate-ripple,
   .animate-pedestrian,
-  .animate-mismatch-shake {
+  .animate-mismatch-shake,
+  .animate-balloon-bob,
+  .animate-balloon-pop,
+  .animate-portal-spin,
+  .animate-portal-spin-reverse,
+  .animate-typing-dot,
+  .animate-glow-breathe,
+  .animate-stage-in {
     animation: none !important;
   }
 

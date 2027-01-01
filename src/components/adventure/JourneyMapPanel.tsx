@@ -394,9 +394,9 @@ export const JourneyMapPanel: React.FC<JourneyMapPanelProps> = ({
               <Sparkles className="h-3 w-3" /> Available
             </span>
             <ChineseText
-              zh="灯市广场"
-              pinyin="Dēngshì Guǎngchǎng"
-              en="Lantern Square · Festival Games"
+              zh="演练天地"
+              pinyin="Yǎnliàn Tiāndì"
+              en="Training World · Practice & Games"
               size="md"
               tone="light"
               align="left"

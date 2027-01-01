@@ -8,6 +8,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { TRAINING_WORLD_ASSETS } from '../../../data/trainingWorldAssets';
 import { generateBalloonSet } from '../../../data/trainingWorldContent';
 import {
   BalloonItem,
@@ -245,185 +246,230 @@ export const BalloonChallenge: React.FC<BalloonChallengeProps> = ({
         onReset={handleFreshRun}
       />
 
-      {done ? (
-        <div className="p-5 md:p-8">
-          <TrainingSessionSummary
-            titleZh="满天彩球，尽数揭晓！"
-            titlePinyin="Mǎntiān cǎiqiú, jìnshù jiēxiǎo!"
-            titleEn="Every Festival Balloon Popped & Reviewed"
-            score={score}
-            maxScore={maxScore}
-            stars={stars}
-            stats={[
-              { label: 'Balloons', value: `${items.length}` },
-              { label: 'Best Streak', value: `${bestStreak}` },
-              { label: 'Hints Used', value: `${hintsUsed}` },
-            ]}
-            reviewItems={review}
-            difficulty={difficulty}
-            muted={muted}
-            onReplay={handleFreshRun}
-            onBackToHub={onBackToHub}
-            onNextDifficulty={onNextDifficulty}
-          />
-        </div>
-      ) : !started ? (
-        <div className="mx-auto max-w-3xl space-y-6 px-6 py-10 text-center">
-          <div className="flex flex-wrap justify-center gap-4">
-            {items.slice(0, 5).map((b, i) => (
-              <div
-                key={b.id}
-                className="animate-float-lantern flex flex-col items-center"
-                style={{ animationDelay: `${i * 0.35}s` }}
-              >
-                <div
-                  className="flex h-16 w-14 items-center justify-center rounded-full border-2 border-[#E5C17B]/70 shadow-lg"
-                  style={{ backgroundColor: b.colorHex }}
-                >
-                  <ChineseText
-                    zh={b.sealChar}
-                    pinyin={b.sealPinyin}
-                    size="seal"
-                    tone="light"
-                    align="center"
-                  />
-                </div>
-                <span className="h-6 w-px bg-[#D5A34A]/65" />
-              </div>
-            ))}
-          </div>
+      <div className="relative overflow-hidden">
+        {/* Full-bleed Illustrated Festival Sky Backdrop */}
+        <img
+          src={TRAINING_WORLD_ASSETS.balloonFestival}
+          alt="Traditional Chinese silk lantern and hot-air balloon festival above terraced dusk mountains"
+          referrerPolicy="no-referrer"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-58"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(16,32,30,0.62) 0%, rgba(16,32,30,0.28) 42%, rgba(16,32,30,0.88) 100%)',
+          }}
+        />
 
-          <div className="silk-surface space-y-4 border border-[#D5A34A] p-6 text-left">
-            <p className="text-xs font-bold tracking-[0.16em] text-[#8F2028] uppercase">
-              Mission Briefing · {items.length} Floating Challenges
-            </p>
-            <p className="text-sm leading-relaxed text-[#29231F]/88">
-              Tap any painted silk balloon drifting across the courtyard sky to pop it and reveal a hidden Chinese challenge — vocabulary recall, meanings, Pinyin checks, sentence completions, grammar, listening, or comprehension. Pinyin stays directly beneath every visible Chinese phrase across all difficulty tiers.
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-              <span className="text-xs font-semibold text-[#8F5B1F]">
-                Difficulty: {difficulty.toUpperCase()} · {items.length} Balloons
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  playChime('enter', muted);
-                  setStarted(true);
-                }}
-                className="inline-flex min-h-[44px] items-center gap-2 bg-[#8F2028] px-6 py-3 text-xs font-semibold tracking-[0.14em] text-[#F1E5CC] uppercase hover:bg-[#A92831]"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" />
-                <span>Enter the Balloon Sky</span>
-              </button>
+        <div className="relative z-10">
+          {done ? (
+            <div className="p-5 md:p-8">
+              <TrainingSessionSummary
+                titleZh="满天彩球，尽数揭晓！"
+                titlePinyin="Mǎntiān cǎiqiú, jìnshù jiēxiǎo!"
+                titleEn="Every Festival Balloon Popped & Reviewed"
+                score={score}
+                maxScore={maxScore}
+                stars={stars}
+                stats={[
+                  { label: 'Balloons', value: `${items.length}` },
+                  { label: 'Best Streak', value: `${bestStreak}` },
+                  { label: 'Hints Used', value: `${hintsUsed}` },
+                ]}
+                reviewItems={review}
+                difficulty={difficulty}
+                muted={muted}
+                onReplay={handleFreshRun}
+                onBackToHub={onBackToHub}
+                onNextDifficulty={onNextDifficulty}
+              />
             </div>
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-6 p-5 md:p-8">
-          {!speechStatus.hasChineseVoice && <VoiceCapabilityNotice kind="tts-unavailable" />}
-
-          {/* Floating Silk Balloon Sky Field */}
-          <div className="relative overflow-hidden border border-[#D5A34A]/35 bg-[radial-gradient(ellipse_at_top,_rgba(143,32,40,0.22),_rgba(16,32,30,0.96)_72%)] px-4 py-7 md:px-8">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#E5C17B]">
-              <span className="font-semibold tracking-[0.12em] uppercase">
-                {activeItem ? 'Balloon Unsealed — Answer Below' : 'Choose a Floating Balloon to Pop'}
-              </span>
-              <div className="flex items-center gap-3 tabular-nums">
-                <span>Score: {score}</span>
-                {missedIds.length > 0 && !activeItem && (
-                  <button
-                    type="button"
-                    onClick={handleRedeemMissed}
-                    className="border border-[#E5C17B]/60 bg-[#B96842]/40 px-2.5 py-1 text-[11px] font-semibold text-[#F1E5CC] hover:bg-[#B96842]"
-                  >
-                    Redeem Missed ({missedIds.length})
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
-              {items.map((balloon, idx) => {
-                const isPopped = poppedIds.includes(balloon.id);
-                const isMissed = missedIds.includes(balloon.id);
-                const isSelected = activeId === balloon.id;
-                return (
-                  <button
-                    key={balloon.id}
-                    type="button"
-                    disabled={isPopped && !isSelected}
-                    onClick={() => handleSelectBalloon(balloon)}
-                    className={`group flex flex-col items-center justify-center py-2 transition-all duration-300 ${
-                      isPopped
-                        ? 'cursor-default opacity-35'
-                        : isSelected
-                        ? 'scale-105'
-                        : 'hover:scale-105'
-                    }`}
+          ) : !started ? (
+            <div className="mx-auto max-w-3xl space-y-8 px-6 py-12 text-center">
+              <div className="flex flex-wrap items-end justify-center gap-6 py-2">
+                {items.slice(0, 5).map((b, i) => (
+                  <div
+                    key={b.id}
+                    className="animate-balloon-bob flex flex-col items-center"
+                    style={{
+                      animationDelay: `${i * 0.45}s`,
+                      marginBottom: `${[10, 28, 4, 24, 14][i % 5]}px`,
+                    }}
                   >
                     <div
-                      className={`relative flex h-20 w-16 items-center justify-center rounded-[50%_50%_48%_48%] border-2 shadow-xl transition-transform ${
-                        !isPopped && !isSelected ? 'animate-float-lantern' : ''
-                      } ${
-                        isSelected
-                          ? 'border-[#E5C17B] ring-4 ring-[#E5C17B]/35'
-                          : isPopped
-                          ? isMissed
-                            ? 'border-[#B96842]'
-                            : 'border-[#9AD0C2]/50'
-                          : 'border-[#E5C17B]/60'
-                      }`}
+                      className="relative flex h-24 w-20 items-center justify-center rounded-[52%_52%_44%_44%] border border-[#E5C17B]/85 shadow-[0_14px_30px_rgba(0,0,0,0.5),0_0_24px_rgba(229,193,123,0.28)]"
                       style={{
-                        backgroundColor: isPopped ? '#182D2B' : balloon.colorHex,
-                        animationDelay: `${idx * 0.28}s`,
+                        background: `radial-gradient(circle at 32% 28%, rgba(255,244,214,0.45), transparent 46%), linear-gradient(180deg, ${b.colorHex} 0%, #10201E 135%)`,
                       }}
                     >
-                      {isPopped ? (
-                        isMissed ? (
-                          <X className="h-5 w-5 text-[#E5C17B]" />
-                        ) : (
-                          <Check className="h-5 w-5 text-[#9AD0C2]" />
-                        )
-                      ) : (
-                        <ChineseText
-                          zh={balloon.sealChar}
-                          pinyin={balloon.sealPinyin}
-                          size="seal"
-                          tone="light"
-                          align="center"
-                          zhClassName="text-xl leading-none"
-                          pinyinClassName="text-[9px] text-[#E5C17B]"
-                        />
-                      )}
-                      {!isPopped && (
-                        <span
-                          className="absolute -bottom-1.5 h-2 w-3 rounded-b-sm"
-                          style={{ backgroundColor: balloon.accentHex }}
-                          aria-hidden="true"
-                        />
-                      )}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-2 left-1/2 w-[58%] -translate-x-1/2 rounded-[50%] border-x border-[#E5C17B]/25"
+                      />
+                      <ChineseText
+                        zh={b.sealChar}
+                        pinyin={b.sealPinyin}
+                        size="seal"
+                        tone="light"
+                        align="center"
+                        zhClassName="text-xl leading-none drop-shadow"
+                        pinyinClassName="text-[9px] text-[#E5C17B] mt-0.5"
+                      />
                     </div>
-                    <span className="mt-1 h-4 w-px bg-[#D5A34A]/50" aria-hidden="true" />
-                    <span className="text-[10px] font-medium text-[#F1E5CC]/75">
-                      {isPopped ? (isMissed ? 'Missed' : 'Popped') : `Balloon ${idx + 1}`}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                    <span className="h-3 w-4 rounded-b-sm border border-[#D5A34A]/60 bg-[#2C1F17]" />
+                    <span className="h-4 w-px bg-[#D5A34A]/70" />
+                    <span className="h-2.5 w-1.5 rounded-full bg-[#D5A34A]/80" />
+                  </div>
+                ))}
+              </div>
 
-          {/* Revealed Challenge Scroll */}
-          {activeItem ? (
-            <div className="animate-pop-discover silk-surface space-y-5 border-2 border-[#D5A34A] p-5 md:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#29231F]/15 pb-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 bg-[#8F2028] px-2.5 py-1 text-[10px] font-bold tracking-[0.12em] text-[#F1E5CC] uppercase">
-                    <Sparkles className="h-3 w-3 text-[#E5C17B]" />
-                    {activeItem.kindLabel}
+              <div className="silk-surface imperial-shadow space-y-4 border border-[#D5A34A]/70 p-7 text-left">
+                <p className="text-xs font-semibold text-[#8F2028]">
+                  Sunset Sky Terrace · {items.length} Floating Silk Balloons
+                </p>
+                <p className="text-sm leading-relaxed text-[#29231F]/88">
+                  Choose any illuminated silk balloon drifting across the valley sky to pop its lantern seal and uncover a hidden Chinese challenge — vocabulary recall, meanings, Pinyin checks, sentence completions, grammar, listening, or comprehension. Pinyin always stays directly beneath every visible Chinese phrase.
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                  <span className="text-xs font-medium text-[#8F5B1F]">
+                    Difficulty: {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} · {items.length} Balloons
                   </span>
-                  <SourceBadge kind={activeItem.source} tone="dark" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playChime('enter', muted);
+                      setStarted(true);
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-2 bg-[#8F2028] px-6 py-3 text-xs font-semibold tracking-[0.12em] text-[#F1E5CC] transition-colors hover:bg-[#A92831]"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current text-[#E5C17B]" />
+                    <span>Launch Festival</span>
+                  </button>
                 </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-6 p-5 md:p-8">
+              {!speechStatus.hasChineseVoice && <VoiceCapabilityNotice kind="tts-unavailable" />}
+
+              {/* Organic Drifting Balloon Sky Stage */}
+              <div className="relative overflow-hidden border border-[#D5A34A]/35 bg-[#10201E]/45 px-4 py-7 backdrop-blur-[2px] md:px-8">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#E5C17B]">
+                  <span className="font-semibold">
+                    {activeItem ? 'Seal broken — answer the revealed scroll below' : 'Tap any drifting balloon to pop and reveal its challenge'}
+                  </span>
+                  <div className="flex items-center gap-4 tabular-nums">
+                    <span>Score: {score}</span>
+                    <span>Streak: {streak}</span>
+                    {missedIds.length > 0 && !activeItem && (
+                      <button
+                        type="button"
+                        onClick={handleRedeemMissed}
+                        className="border border-[#E5C17B]/70 bg-[#8F2028]/85 px-3 py-1.5 text-[11px] font-semibold text-[#F1E5CC] hover:bg-[#A92831]"
+                      >
+                        Redeem Missed ({missedIds.length})
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 items-end gap-x-4 gap-y-5 sm:grid-cols-3 md:grid-cols-5">
+                  {items.map((balloon, idx) => {
+                    const isPopped = poppedIds.includes(balloon.id);
+                    const isMissed = missedIds.includes(balloon.id);
+                    const isSelected = activeId === balloon.id;
+                    const offsetPx = [0, 18, 8, 22, 4][idx % 5];
+
+                    return (
+                      <button
+                        key={balloon.id}
+                        type="button"
+                        disabled={isPopped && !isSelected}
+                        onClick={() => handleSelectBalloon(balloon)}
+                        style={{ paddingBottom: isPopped ? 0 : `${offsetPx}px` }}
+                        className={`group flex flex-col items-center justify-center transition-transform duration-300 ${
+                          isPopped
+                            ? 'cursor-default opacity-45'
+                            : isSelected
+                            ? 'scale-105'
+                            : 'hover:-translate-y-2 hover:scale-105'
+                        }`}
+                      >
+                        <div
+                          className={`relative flex h-24 w-[76px] items-center justify-center rounded-[52%_52%_44%_44%] border transition-all ${
+                            !isPopped && !isSelected ? 'animate-balloon-bob' : ''
+                          } ${
+                            isSelected
+                              ? 'border-[#E5C17B] shadow-[0_0_28px_rgba(229,193,123,0.65)] ring-2 ring-[#E5C17B]/60'
+                              : isPopped
+                              ? isMissed
+                                ? 'border-[#B96842]/75'
+                                : 'border-[#9AD0C2]/55'
+                              : 'border-[#E5C17B]/75 shadow-[0_14px_26px_rgba(0,0,0,0.48)]'
+                          }`}
+                          style={{
+                            background: isPopped
+                              ? 'rgba(24,45,43,0.75)'
+                              : `radial-gradient(circle at 30% 24%, rgba(255,244,214,0.42), transparent 44%), linear-gradient(180deg, ${balloon.colorHex} 0%, rgba(16,32,30,0.92) 135%)`,
+                            animationDelay: `${idx * 0.35}s`,
+                          }}
+                        >
+                          {!isPopped && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-y-2 left-1/2 w-[56%] -translate-x-1/2 rounded-[50%] border-x border-[#E5C17B]/25"
+                            />
+                          )}
+
+                          {isPopped ? (
+                            isMissed ? (
+                              <X className="h-5 w-5 text-[#E5C17B]" />
+                            ) : (
+                              <Check className="h-5 w-5 text-[#9AD0C2]" />
+                            )
+                          ) : (
+                            <ChineseText
+                              zh={balloon.sealChar}
+                              pinyin={balloon.sealPinyin}
+                              size="seal"
+                              tone="light"
+                              align="center"
+                              zhClassName="text-xl leading-none drop-shadow"
+                              pinyinClassName="text-[9px] text-[#E5C17B] mt-0.5"
+                            />
+                          )}
+
+                          {!isPopped && (
+                            <span
+                              className="absolute -bottom-2 h-2.5 w-3.5 rounded-b-sm border border-[#D5A34A]/60"
+                              style={{ backgroundColor: balloon.accentHex }}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                        <span className="mt-2 h-4 w-px bg-[#D5A34A]/55" aria-hidden="true" />
+                        <span className="text-[11px] font-medium text-[#F1E5CC]/85">
+                          {isPopped ? (isMissed ? 'Missed' : 'Cleared') : `Balloon ${idx + 1}`}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Revealed Challenge Scroll */}
+              {activeItem ? (
+                <div className="animate-stage-in silk-surface imperial-shadow space-y-5 border border-[#D5A34A]/75 p-5 md:p-7">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#29231F]/15 pb-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 bg-[#8F2028] px-2.5 py-1 text-[10px] font-bold tracking-[0.12em] text-[#F1E5CC] uppercase">
+                        <Sparkles className="h-3 w-3 text-[#E5C17B]" />
+                        {activeItem.kindLabel}
+                      </span>
+                      <SourceBadge kind={activeItem.source} tone="dark" />
+                    </div>
                 {activeItem.audioZh && (
                   <button
                     type="button"
@@ -573,6 +619,8 @@ export const BalloonChallenge: React.FC<BalloonChallengeProps> = ({
           )}
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 };

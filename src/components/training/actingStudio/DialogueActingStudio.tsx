@@ -4,11 +4,13 @@ import {
   Mic,
   Play,
   RotateCcw,
+  Sparkles,
   Square,
   Trash2,
   Volume2,
 } from 'lucide-react';
 import { LESSON_ASSETS } from '../../../data/lessonWorlds';
+import { TRAINING_WORLD_ASSETS } from '../../../data/trainingWorldAssets';
 import { getCanonicalDialogueScripts } from '../../../data/trainingWorldContent';
 import {
   CanonicalDialogueScript,
@@ -116,6 +118,7 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
 
   const currentLine = activeScript?.lines[activeLineIdx];
   const isMyTurn = currentLine?.speakerZh === roleSpeakerZh;
+  const roleSpeaker = activeScript?.speakers.find((sp) => sp.zh === roleSpeakerZh);
   const myLines = activeScript?.lines.filter((l) => l.speakerZh === roleSpeakerZh) ?? [];
   const sceneBg =
     activeScript?.lessonId === 'lesson-5'
@@ -227,16 +230,29 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
         resetLabel="All Scripts"
       />
 
-      <div className="space-y-5 p-5 md:p-7">
-        {/* Mandatory Honest Capability Notice */}
-        <VoiceCapabilityNotice kind="pronunciation-transparency" />
-        {!speechStatus.hasChineseVoice && <VoiceCapabilityNotice kind="tts-unavailable" />}
-        {recorder.error && <VoiceCapabilityNotice kind="mic-error" message={recorder.error} />}
+      <div className="relative overflow-hidden">
+        {/* Full-bleed illustrated courtyard theatre backdrop */}
+        <img
+          src={TRAINING_WORLD_ASSETS.actingStage}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-50"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(143,32,40,0.28),rgba(16,32,30,0.78)_62%,rgba(11,22,20,0.94)_100%)]"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 space-y-5 p-5 md:p-7">
+          {/* Mandatory Honest Capability Notice */}
+          <VoiceCapabilityNotice kind="pronunciation-transparency" />
+          {!speechStatus.hasChineseVoice && <VoiceCapabilityNotice kind="tts-unavailable" />}
+          {recorder.error && <VoiceCapabilityNotice kind="mic-error" message={recorder.error} />}
 
         {stagePhase === 'select' && (
-          <div className="space-y-4">
+          <div className="animate-stage-in space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-bold tracking-[0.16em] text-[#E5C17B] uppercase">
+              <p className="text-xs font-bold tracking-[0.16em] text-[#E5C17B] uppercase drop-shadow">
                 Step 1 · Choose an Original Textbook Dialogue
               </p>
               <SourceBadge kind="original" tone="light" />
@@ -248,7 +264,7 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
                   key={sc.id}
                   type="button"
                   onClick={() => handleChooseScript(sc)}
-                  className="flex flex-col justify-between gap-4 border border-[#D5A34A]/45 bg-[#182D2B]/75 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[#E5C17B]"
+                  className="group flex flex-col justify-between gap-4 border border-[#D5A34A]/50 bg-[#10201E]/82 p-5 text-left shadow-xl backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#E5C17B] hover:bg-[#182D2B]/90"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -268,14 +284,20 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
                       align="left"
                     />
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5 border-t border-[#D5A34A]/20 pt-3">
+                  <div className="flex flex-wrap items-center gap-2 border-t border-[#D5A34A]/25 pt-3">
                     {sc.speakers.map((sp) => (
-                      <span
+                      <div
                         key={sp.zh}
-                        className="border border-[#D5A34A]/35 bg-[#10201E]/80 px-2 py-0.5 text-[10px] text-[#E5C17B]"
+                        className="border border-[#D5A34A]/35 bg-[#10201E]/90 px-2.5 py-1 transition-colors group-hover:border-[#E5C17B]/60"
                       >
-                        {sp.zh} ({sp.pinyin})
-                      </span>
+                        <ChineseText
+                          zh={sp.zh}
+                          pinyin={sp.pinyin}
+                          size="xs"
+                          tone="light"
+                          align="left"
+                        />
+                      </div>
                     ))}
                   </div>
                 </button>
@@ -285,13 +307,17 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
         )}
 
         {stagePhase === 'cast' && activeScript && (
-          <div className="mx-auto max-w-3xl space-y-5">
-            <div className="relative overflow-hidden border border-[#D5A34A]/55 p-6">
+          <div className="animate-stage-in mx-auto max-w-3xl space-y-5">
+            <div className="relative overflow-hidden border border-[#E5C17B]/60 p-6 shadow-2xl">
               <img
                 src={sceneBg}
                 alt={activeScript.settingEn}
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 h-full w-full object-cover opacity-35"
+                className="absolute inset-0 h-full w-full object-cover opacity-40"
+              />
+              <div
+                className="absolute inset-0 bg-gradient-to-r from-[#10201E]/90 via-[#10201E]/75 to-[#10201E]/65"
+                aria-hidden="true"
               />
               <div className="relative z-10 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -311,7 +337,7 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               {activeScript.speakers.map((sp) => {
                 const count = activeScript.lines.filter((l) => l.speakerZh === sp.zh).length;
                 return (
@@ -319,23 +345,33 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
                     key={sp.zh}
                     type="button"
                     onClick={() => handleStartStage(sp.zh)}
-                    className="flex items-center gap-4 border-2 border-[#D5A34A]/45 bg-[#182D2B]/85 p-5 text-left transition-all hover:border-[#E5C17B] hover:bg-[#182D2B]"
+                    className="group relative flex items-center gap-4 overflow-hidden border border-[#D5A34A]/55 bg-[#10201E]/88 p-5 text-left shadow-xl backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#E5C17B] hover:bg-[#182D2B]/92"
                   >
-                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#E5C17B] bg-[#10201E]">
-                      {sp.portraitUrl ? (
-                        <img
-                          src={sp.portraitUrl}
-                          alt={sp.en}
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover object-top"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-lg font-bold text-[#E5C17B]">
-                          {sp.zh[0]}
-                        </div>
-                      )}
+                    <div
+                      className="pointer-events-none absolute -left-6 top-1/2 h-28 w-28 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(229,193,123,0.28),transparent_70%)] opacity-60 transition-opacity group-hover:opacity-100"
+                      aria-hidden="true"
+                    />
+                    <div className="relative shrink-0">
+                      <div
+                        className="animate-glow-breathe pointer-events-none absolute -inset-1.5 rounded-full border border-[#E5C17B]/45"
+                        aria-hidden="true"
+                      />
+                      <div className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-[#E5C17B] bg-[#10201E] shadow-lg">
+                        {sp.portraitUrl ? (
+                          <img
+                            src={sp.portraitUrl}
+                            alt={sp.en}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover object-top"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#8F2028]/50 to-[#182D2B]">
+                            <Sparkles className="h-6 w-6 text-[#E5C17B]" />
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1 space-y-1">
+                    <div className="relative min-w-0 flex-1 space-y-1">
                       <ChineseText
                         zh={sp.zh}
                         pinyin={sp.pinyin}
@@ -345,7 +381,7 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
                         align="left"
                       />
                       <p className="text-[11px] font-semibold text-[#E5C17B]">
-                        Perform {count} line{count === 1 ? '' : 's'} →
+                        Take the stage · {count} line{count === 1 ? '' : 's'} →
                       </p>
                     </div>
                   </button>
@@ -356,25 +392,31 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
         )}
 
         {stagePhase === 'stage' && activeScript && currentLine && (
-          <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+          <div className="animate-stage-in grid gap-6 lg:grid-cols-[1.15fr_1fr]">
             {/* Left: Realistic Stage Scene & Active Turn Recorder */}
             <div className="space-y-4">
-              <div className="relative overflow-hidden border-2 border-[#D5A34A]/65 p-5 md:p-6">
+              <div className="relative overflow-hidden border border-[#E5C17B]/65 p-5 shadow-2xl md:p-6">
                 <img
                   src={sceneBg}
                   alt={activeScript.settingEn}
                   referrerPolicy="no-referrer"
-                  className="absolute inset-0 h-full w-full object-cover opacity-40"
+                  className="absolute inset-0 h-full w-full object-cover opacity-45"
                 />
                 <div
-                  className="absolute inset-0 bg-gradient-to-b from-[#10201E]/65 via-[#10201E]/75 to-[#10201E]/95"
+                  className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(229,193,123,0.18),rgba(16,32,30,0.72)_55%,rgba(16,32,30,0.95)_100%)]"
                   aria-hidden="true"
                 />
 
                 <div className="relative z-10 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="bg-[#8F2028] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-[#F1E5CC] uppercase">
-                      {isMyTurn ? 'Your Turn to Speak' : 'Partner Line — Listen'}
+                    <span
+                      className={`px-3 py-1 text-[10px] font-bold tracking-[0.12em] uppercase shadow ${
+                        isMyTurn
+                          ? 'bg-[#8F2028] text-[#F1E5CC] ring-1 ring-[#E5C17B]/65'
+                          : 'bg-[#182D2B]/90 text-[#E5C17B] ring-1 ring-[#D5A34A]/40'
+                      }`}
+                    >
+                      {isMyTurn ? 'Your Turn · Step Into Spotlight' : 'Partner Line — Listen'}
                     </span>
                     <button
                       type="button"
@@ -396,7 +438,11 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
                   </div>
 
                   {/* Active Line Spotlight */}
-                  <div className="border-l-4 border-[#E5C17B] bg-[#10201E]/88 p-4 backdrop-blur-sm">
+                  <div className="relative overflow-hidden border border-[#E5C17B]/55 bg-[#10201E]/90 p-4 shadow-[0_0_28px_rgba(229,193,123,0.12)] backdrop-blur-sm">
+                    <div
+                      className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#E5C17B] to-transparent"
+                      aria-hidden="true"
+                    />
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <ChineseText
                         zh={currentLine.speakerZh}
@@ -584,11 +630,22 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
             </div>
 
             {/* Right: Synchronized Original Textbook Script */}
-            <div className="space-y-3 border border-[#D5A34A]/35 bg-[#182D2B]/55 p-4">
-              <div className="flex items-center justify-between border-b border-[#D5A34A]/20 pb-2">
-                <span className="text-[11px] font-bold tracking-[0.12em] text-[#E5C17B] uppercase">
-                  {activeScript.label} · Your Role: {roleSpeakerZh}
-                </span>
+            <div className="space-y-3 border border-[#D5A34A]/45 bg-[#10201E]/84 p-4 shadow-xl backdrop-blur-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5A34A]/25 pb-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-bold tracking-[0.12em] text-[#E5C17B] uppercase">
+                    {activeScript.label} · Your Role:
+                  </span>
+                  {roleSpeaker ? (
+                    <ChineseText
+                      zh={roleSpeaker.zh}
+                      pinyin={roleSpeaker.pinyin}
+                      size="xs"
+                      tone="light"
+                      align="left"
+                    />
+                  ) : null}
+                </div>
                 <SourceBadge kind="original" tone="light" />
               </div>
 
@@ -608,16 +665,28 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
                       }}
                       className={`w-full border p-3 text-left transition-colors ${
                         isActive || isSeqPlaying
-                          ? 'border-[#E5C17B] bg-[#10201E]/95'
+                          ? 'border-[#E5C17B] bg-[#182D2B]/95 shadow-[0_0_16px_rgba(229,193,123,0.14)]'
                           : isMine
-                          ? 'border-[#8F2028]/55 bg-[#8F2028]/20'
-                          : 'border-[#D5A34A]/20 bg-[#10201E]/55'
+                          ? 'border-[#8F2028]/60 bg-[#8F2028]/25'
+                          : 'border-[#D5A34A]/20 bg-[#10201E]/65'
                       }`}
                     >
-                      <div className="mb-1 flex items-center justify-between gap-2 text-[10px]">
-                        <span className="font-bold text-[#E5C17B]">
-                          {line.speakerZh} ({line.speakerPinyin}) {isMine ? '· YOU' : ''}
-                        </span>
+                      <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px]">
+                        <div className="flex items-center gap-2">
+                          <ChineseText
+                            zh={line.speakerZh}
+                            pinyin={line.speakerPinyin}
+                            size="xs"
+                            tone="light"
+                            align="left"
+                            zhClassName="text-xs font-bold text-[#E5C17B]"
+                          />
+                          {isMine && (
+                            <span className="bg-[#8F2028] px-1.5 py-0.5 text-[9px] font-bold tracking-[0.08em] text-[#F1E5CC] uppercase">
+                              You
+                            </span>
+                          )}
+                        </div>
                         <div className="flex items-center gap-1.5">
                           {recorder.recordings[line.id] && (
                             <span className="bg-[#182D2B] px-1.5 py-0.5 text-[9px] text-[#9AD0C2]">
@@ -644,7 +713,7 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
         )}
 
         {stagePhase === 'done' && activeScript && (
-          <div className="silk-surface mx-auto max-w-3xl space-y-5 border-2 border-[#D5A34A] p-6 text-center md:p-8">
+          <div className="animate-stage-in silk-surface mx-auto max-w-3xl space-y-5 border-2 border-[#D5A34A] p-6 text-center shadow-2xl md:p-8">
             <ChineseText
               zh="排练圆满完成！"
               pinyin="Páiliàn yuánmǎn wánchéng!"
@@ -678,6 +747,7 @@ export const DialogueActingStudio: React.FC<DialogueActingStudioProps> = ({
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

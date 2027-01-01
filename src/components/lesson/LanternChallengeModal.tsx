@@ -61,7 +61,7 @@ export const LanternChallengeModal: React.FC<LanternChallengeModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#091312]/80 px-4 py-6 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#091312]/88 px-4 py-6"
       role="dialog"
       aria-modal="true"
       aria-label="Lantern Vocabulary Challenge"
@@ -156,7 +156,7 @@ export const LanternChallengeModal: React.FC<LanternChallengeModalProps> = ({
                 type="button"
                 disabled={revealed}
                 onClick={() => handlePick(opt.id)}
-                className={`flex flex-col items-center gap-2 border p-4 text-center transition-all ${cls}`}
+                className={`flex flex-col items-center gap-2 border p-4 text-center transition-colors ${cls}`}
               >
                 <VocabIllustration id={opt.id} accent={accent} />
                 <span className="text-xs font-semibold leading-snug">{opt.english}</span>

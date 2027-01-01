@@ -376,7 +376,7 @@ export const TextbookTextsReader: React.FC<TextbookTextsReaderProps> = ({
               className={`flex ${isEven ? 'justify-start' : 'justify-end'}`}
             >
               <div
-                className={`flex w-full max-w-2xl items-start gap-4 border p-4 transition-all md:p-5 ${
+                className={`flex w-full max-w-2xl items-start gap-4 border p-4 transition-[border-color,background-color,box-shadow] md:p-5 ${
                   isActive
                     ? 'border-[#E5C17B] bg-[#F1E5CC] shadow-[0_12px_28px_rgba(0,0,0,0.45)]'
                     : isEven

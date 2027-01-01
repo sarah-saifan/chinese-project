@@ -73,7 +73,7 @@ export const VocabularyHouse: React.FC<VocabularyHouseProps> = ({
           return (
             <article
               key={item.id}
-              className="silk-surface group flex flex-col justify-between border border-[#D5A34A]/50 p-5 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.65)] transition-all duration-300 hover:border-[#E5C17B] hover:-translate-y-0.5 md:p-6"
+              className="silk-surface group flex flex-col justify-between border border-[#D5A34A]/50 p-5 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.65)] transition-[transform,border-color] duration-200 hover:border-[#E5C17B] hover:-translate-y-0.5 md:p-6"
             >
               <div className="flex items-start gap-4">
                 <VocabIllustration

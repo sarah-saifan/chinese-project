@@ -22,7 +22,7 @@ interface LocationBreadcrumbProps {
   onReturnToCity: () => void;
 }
 
-export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
+export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = React.memo(({
   currentZh,
   currentPinyin,
   currentEn,
@@ -37,7 +37,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
       <button
         type="button"
         onClick={onReturnToCity}
-        className="group inline-flex self-start items-center gap-2.5 border border-[#D5A34A]/50 bg-[#10201E]/75 px-4 py-2.5 text-xs font-medium tracking-[0.14em] text-[#F1E5CC] backdrop-blur-sm transition-all duration-200 hover:border-[#E5C17B] hover:bg-[#8F2028] whitespace-nowrap shrink-0"
+        className="group inline-flex self-start items-center gap-2.5 border border-[#D5A34A]/50 bg-[#10201E]/88 px-4 py-2.5 text-xs font-medium tracking-[0.14em] text-[#F1E5CC] transition-colors duration-200 hover:border-[#E5C17B] hover:bg-[#8F2028] whitespace-nowrap shrink-0"
       >
         <ArrowLeft className="h-3.5 w-3.5 text-[#E5C17B] transition-transform duration-200 group-hover:-translate-x-0.5" />
         <span className="font-display">RETURN TO CITY</span>
@@ -46,7 +46,7 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
       {/* Current location indicator */}
       <nav
         aria-label="Current location"
-        className="flex flex-wrap items-center gap-2.5 border border-[#D5A34A]/25 bg-[#10201E]/65 px-4 py-2 backdrop-blur-sm"
+        className="flex flex-wrap items-center gap-2.5 border border-[#D5A34A]/25 bg-[#10201E]/84 px-4 py-2"
       >
         <MapPin className="h-3.5 w-3.5 shrink-0 text-[#E5C17B]" aria-hidden="true" />
         <button
@@ -157,4 +157,5 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
       </nav>
     </div>
   );
-};
+});
+LocationBreadcrumb.displayName = 'LocationBreadcrumb';

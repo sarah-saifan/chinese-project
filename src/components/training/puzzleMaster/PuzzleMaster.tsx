@@ -10,6 +10,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { shuffle } from '../../../data/dynamicExercises';
+import { TRAINING_WORLD_ASSETS } from '../../../data/trainingWorldAssets';
 import { generatePuzzleMasterSet } from '../../../data/trainingWorldContent';
 import {
   PuzzleChunk,
@@ -279,118 +280,141 @@ export const PuzzleMaster: React.FC<PuzzleMasterProps> = ({
         onReset={handleFreshRun}
       />
 
-      {done ? (
-        <div className="p-5 md:p-8">
-          <TrainingSessionSummary
-            titleZh="语序精妙，大师风范！"
-            titlePinyin="Yǔxù jīngmiào, dàshī fēngfàn!"
-            titleEn="All Woodblock Rails Reconstructed"
-            score={score}
-            maxScore={maxScore}
-            stars={stars}
-            stats={[
-              { label: 'Rails Solved', value: `${review.filter((r) => r.correct).length}/${puzzles.length}` },
-              { label: 'Hints Used', value: `${hintsUsed}` },
-            ]}
-            reviewItems={review}
-            difficulty={difficulty}
-            muted={muted}
-            onReplay={handleFreshRun}
-            onBackToHub={onBackToHub}
-            onNextDifficulty={onNextDifficulty}
-          />
-        </div>
-      ) : !started ? (
-        <div className="mx-auto max-w-3xl space-y-6 px-6 py-10">
-          <div className="silk-surface space-y-4 border border-[#D5A34A] p-6">
-            <p className="text-xs font-bold tracking-[0.16em] text-[#8F2028] uppercase">
-              Mission Briefing · Swap-in-Place Syntax Rail
-            </p>
-            <p className="text-sm leading-relaxed text-[#29231F]/88">
-              Unlike the flat tile tray in Lantern Square, all woodblocks begin mounted right on the carved rail. Tap two blocks to swap them in place, or nudge any block left/right with arrows around brass-locked anchor pins. On Challenge tier, split compound characters (like 电 + 脑 and 包 + 子) test both word formation and sentence structure.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                playChime('enter', muted);
-                setStarted(true);
-              }}
-              className="inline-flex min-h-[44px] items-center gap-2 bg-[#8F2028] px-6 py-3 text-xs font-semibold tracking-[0.14em] text-[#F1E5CC] uppercase hover:bg-[#A92831]"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span>Enter the Syntax Workshop</span>
-            </button>
-          </div>
-        </div>
-      ) : (
-        puzzle && (
-          <div className="space-y-6 p-5 md:p-8">
-            {/* Target Meaning Banner */}
-            <div className="silk-surface flex flex-wrap items-center justify-between gap-4 border border-[#D5A34A] p-5">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="bg-[#182D2B] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-[#E5C17B] uppercase">
-                    {puzzle.isCompoundFusion ? 'Compound Fusion + Order' : 'Woodblock Reorder Rail'}
-                  </span>
-                  <SourceBadge kind={puzzle.source} tone="dark" />
-                </div>
-                <p className="font-display text-lg font-semibold text-[#29231F] md:text-2xl">
-                  “{puzzle.english}”
-                </p>
-                {difficulty === 'easy' && (
-                  <p className="text-xs font-medium text-[#8F5B1F]">
-                    Pattern Guide: {puzzle.structureLabel}
-                  </p>
-                )}
-              </div>
+      <div className="relative overflow-hidden">
+        <img
+          src={TRAINING_WORLD_ASSETS.puzzleWorkshop}
+          alt="Warm amber-lit traditional Chinese woodcarver and calligraphy workshop"
+          referrerPolicy="no-referrer"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-48"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(28,19,12,0.72) 0%, rgba(16,32,30,0.52) 55%, rgba(16,32,30,0.92) 100%)',
+          }}
+        />
 
-              <button
-                type="button"
-                onClick={handleShuffleMovable}
-                disabled={checked !== null}
-                className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#29231F]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#29231F] hover:border-[#8F2028] disabled:opacity-40"
-              >
-                <Shuffle className="h-3.5 w-3.5" />
-                <span>Reshuffle</span>
-              </button>
+        <div className="relative z-10">
+          {done ? (
+            <div className="p-5 md:p-8">
+              <TrainingSessionSummary
+                titleZh="语序精妙，大师风范！"
+                titlePinyin="Yǔxù jīngmiào, dàshī fēngfàn!"
+                titleEn="All Woodblock Rails Reconstructed"
+                score={score}
+                maxScore={maxScore}
+                stars={stars}
+                stats={[
+                  { label: 'Rails Solved', value: `${review.filter((r) => r.correct).length}/${puzzles.length}` },
+                  { label: 'Hints Used', value: `${hintsUsed}` },
+                ]}
+                reviewItems={review}
+                difficulty={difficulty}
+                muted={muted}
+                onReplay={handleFreshRun}
+                onBackToHub={onBackToHub}
+                onNextDifficulty={onNextDifficulty}
+              />
             </div>
-
-            {/* Interactive Mounted Woodblock Rail */}
-            <div className="space-y-3 border-2 border-[#D5A34A]/50 bg-[#231C18] p-5 shadow-inner md:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#E5C17B]/85">
-                <span>
-                  {selectedIdx !== null
-                    ? 'Now tap another unlocked block to swap positions'
-                    : 'Tap two blocks to swap in place, or use the left/right nudge buttons'}
-                </span>
-                <span className="tabular-nums">Score: {score} / {maxScore}</span>
+          ) : !started ? (
+            <div className="mx-auto max-w-3xl space-y-6 px-6 py-12">
+              <div className="silk-surface imperial-shadow space-y-4 border border-[#D5A34A]/75 p-7">
+                <p className="text-xs font-semibold text-[#8F2028]">
+                  Timber Workshop · Swap-in-Place Carved Rail
+                </p>
+                <p className="text-sm leading-relaxed text-[#29231F]/88">
+                  All carved Chinese woodblocks begin mounted directly on the rosewood rail. Tap two blocks to swap them in place, or nudge any piece left and right around brass-pinned anchor blocks. On Challenge tier, split compound words test both character pairing and sentence structure. Switch to Classic Builder anytime in the toolbar above.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playChime('enter', muted);
+                    setStarted(true);
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 bg-[#8F2028] px-6 py-3 text-xs font-semibold tracking-[0.12em] text-[#F1E5CC] transition-colors hover:bg-[#A92831]"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current text-[#E5C17B]" />
+                  <span>Open the Workbench</span>
+                </button>
               </div>
+            </div>
+          ) : (
+            puzzle && (
+              <div className="space-y-6 p-5 md:p-8">
+                {/* Target Meaning Plaque */}
+                <div className="silk-surface imperial-shadow flex flex-wrap items-center justify-between gap-4 border border-[#D5A34A]/70 p-5">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-semibold text-[#8F2028]">
+                        {puzzle.isCompoundFusion ? 'Compound Fusion + Order' : 'Carved Woodblock Rail'}
+                      </span>
+                      <SourceBadge kind={puzzle.source} tone="dark" />
+                    </div>
+                    <p className="font-display text-lg font-semibold text-[#29231F] md:text-2xl">
+                      “{puzzle.english}”
+                    </p>
+                    {difficulty === 'easy' && (
+                      <p className="text-xs font-medium text-[#8F5B1F]">
+                        Pattern Guide: {puzzle.structureLabel}
+                      </p>
+                    )}
+                  </div>
 
-              <div className="flex flex-wrap items-stretch justify-center gap-3 py-2">
-                {orderIds.map((id, pos) => {
-                  const chunk = chunkById(id);
-                  if (!chunk) return null;
-                  const isLocked = Boolean(chunk.isLocked);
-                  const isSelected = selectedIdx === pos;
-                  const roleBar =
-                    difficulty !== 'challenge' ? ROLE_COLORS[chunk.role] : 'border-b-[#D5A34A]/60';
-                  const rightSpot = checked !== null && puzzle.correctOrder[pos] === id;
+                  <button
+                    type="button"
+                    onClick={handleShuffleMovable}
+                    disabled={checked !== null}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 border border-[#29231F]/25 bg-white/90 px-3.5 py-2 text-xs font-semibold text-[#29231F] hover:border-[#8F2028] disabled:opacity-40"
+                  >
+                    <Shuffle className="h-3.5 w-3.5" />
+                    <span>Reshuffle</span>
+                  </button>
+                </div>
 
-                  return (
+                {/* Carved Rosewood Workbench Rail */}
+                <div className="space-y-4 border border-[#D5A34A]/60 bg-[#231710]/92 p-5 shadow-[inset_0_8px_24px_rgba(0,0,0,0.65),0_16px_36px_rgba(0,0,0,0.5)] backdrop-blur-sm md:p-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#E5C17B]/90">
+                    <span>
+                      {selectedIdx !== null
+                        ? 'Now tap another unlocked woodblock to swap positions'
+                        : 'Tap two woodblocks to swap in place, or nudge left and right'}
+                    </span>
+                    <span className="tabular-nums">Score: {score} / {maxScore}</span>
+                  </div>
+
+                  <div className="relative flex flex-wrap items-stretch justify-center gap-3 py-4">
+                    {/* Horizontal Brass Alignment Rod behind blocks */}
                     <div
-                      key={`${id}-${pos}`}
-                      className={`flex min-w-[96px] flex-col items-center justify-between border-2 border-b-4 transition-all ${
-                        isLocked
-                          ? 'border-[#D5A34A] bg-[#182D2B] text-[#F1E5CC]'
-                          : checked !== null
-                          ? rightSpot
-                            ? 'border-[#9AD0C2] bg-[#182D2B] text-[#F1E5CC]'
-                            : 'border-[#A92831] bg-[#8F2028]/85 text-[#F1E5CC]'
-                          : isSelected
-                          ? `-translate-y-1.5 border-[#E5C17B] bg-[#FFF4DC] text-[#29231F] ring-2 ring-[#E5C17B]/70 ${roleBar}`
-                          : `border-[#B9924D]/75 bg-[#F1E5CC] text-[#29231F] hover:-translate-y-0.5 ${roleBar}`
-                      }`}
-                    >
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-4 top-1/2 h-1 -translate-y-1/2 bg-gradient-to-r from-transparent via-[#D5A34A]/45 to-transparent"
+                    />
+
+                    {orderIds.map((id, pos) => {
+                      const chunk = chunkById(id);
+                      if (!chunk) return null;
+                      const isLocked = Boolean(chunk.isLocked);
+                      const isSelected = selectedIdx === pos;
+                      const roleBar =
+                        difficulty !== 'challenge' ? ROLE_COLORS[chunk.role] : 'border-b-[#D5A34A]/70';
+                      const rightSpot = checked !== null && puzzle.correctOrder[pos] === id;
+
+                      return (
+                        <div
+                          key={`${id}-${pos}`}
+                          className={`relative z-10 flex min-w-[104px] flex-col items-center justify-between border border-b-[5px] transition-all duration-200 ${
+                            isLocked
+                              ? 'woodblock-tile-locked border-[#D5A34A] text-[#F1E5CC]'
+                              : checked !== null
+                              ? rightSpot
+                                ? 'border-[#9AD0C2] bg-[#182D2B] text-[#F1E5CC]'
+                                : 'border-[#A92831] bg-[#8F2028]/92 text-[#F1E5CC]'
+                              : isSelected
+                              ? `-translate-y-2 border-[#E5C17B] bg-[#FFF4DC] text-[#29231F] ring-2 ring-[#E5C17B]/80 ${roleBar}`
+                              : `woodblock-tile border-[#B9924D]/80 text-[#29231F] hover:-translate-y-1 ${roleBar}`
+                          }`}
+                        >
                       <button
                         type="button"
                         disabled={isLocked || checked !== null}
@@ -549,6 +573,8 @@ export const PuzzleMaster: React.FC<PuzzleMasterProps> = ({
           </div>
         )
       )}
+        </div>
+      </div>
     </div>
   );
 };

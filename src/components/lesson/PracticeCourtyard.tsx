@@ -296,7 +296,7 @@ export const PracticeCourtyard: React.FC<PracticeCourtyardProps> = ({
             </button>
           )}
 
-          <div className="flex items-center gap-3 border border-[#D5A34A]/45 bg-[#10201E]/75 px-4 py-2.5 backdrop-blur-sm">
+          <div className="flex items-center gap-3 border border-[#D5A34A]/45 bg-[#10201E]/88 px-4 py-2.5">
             <Star className="h-4 w-4 fill-[#E5C17B] text-[#E5C17B]" aria-hidden="true" />
             <div className="tabular-nums">
               <p className="text-xs font-semibold text-[#F1E5CC]">
@@ -317,7 +317,7 @@ export const PracticeCourtyard: React.FC<PracticeCourtyardProps> = ({
             <button
               type="button"
               onClick={handleBackToHub}
-              className="inline-flex items-center gap-2 border border-[#D5A34A]/50 bg-[#10201E]/80 px-4 py-2 text-xs font-medium text-[#F1E5CC] backdrop-blur-sm transition-colors hover:border-[#E5C17B] hover:bg-[#8F2028]"
+              className="inline-flex items-center gap-2 border border-[#D5A34A]/50 bg-[#10201E]/88 px-4 py-2 text-xs font-medium text-[#F1E5CC] transition-colors hover:border-[#E5C17B] hover:bg-[#8F2028]"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-[#E5C17B]" />
               <span>Back to Game Quarter</span>
@@ -425,7 +425,7 @@ export const PracticeCourtyard: React.FC<PracticeCourtyardProps> = ({
               <button
                 type="button"
                 onClick={() => handleOpenGame(featuredGame.id)}
-                className="group relative flex w-full flex-col justify-end overflow-hidden border-2 border-[#D5A34A]/65 bg-[#10201E] text-left shadow-2xl transition-all duration-300 hover:border-[#E5C17B] md:min-h-[240px]"
+                className="group relative flex w-full flex-col justify-end overflow-hidden border-2 border-[#D5A34A]/65 bg-[#10201E] text-left shadow-2xl transition-colors duration-200 hover:border-[#E5C17B] md:min-h-[240px]"
               >
                 <img
                   src={featuredGame.previewImage(isLesson6)}
@@ -491,14 +491,14 @@ export const PracticeCourtyard: React.FC<PracticeCourtyardProps> = ({
                   key={game.id}
                   type="button"
                   onClick={() => handleOpenGame(game.id)}
-                  className="group relative flex min-h-[264px] flex-col justify-between overflow-hidden border border-[#D5A34A]/45 bg-[#10201E] p-5 text-left shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E5C17B] hover:shadow-[0_14px_30px_rgba(0,0,0,0.6),0_0_18px_rgba(213,163,74,0.22)]"
+                  className="group relative flex min-h-[264px] flex-col justify-between overflow-hidden border border-[#D5A34A]/45 bg-[#10201E] p-5 text-left shadow-lg transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#E5C17B] hover:shadow-[0_14px_30px_rgba(0,0,0,0.6),0_0_18px_rgba(213,163,74,0.22)]"
                 >
                   <img
                     src={game.previewImage(isLesson6)}
                     alt=""
                     aria-hidden="true"
                     referrerPolicy="no-referrer"
-                    className="absolute inset-0 h-full w-full object-cover object-center opacity-28 transition-transform duration-700 group-hover:scale-105 group-hover:opacity-40"
+                    className="absolute inset-0 h-full w-full object-cover object-center opacity-28 transition-[transform,opacity] duration-300 group-hover:scale-105 group-hover:opacity-40"
                   />
                   <div
                     className={`absolute inset-0 bg-gradient-to-b ${game.accentClass}`}

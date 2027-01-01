@@ -1,6 +1,6 @@
 import { ASSETS } from './curriculum';
 
-export type MainDestinationId = 'academy' | 'lantern-square' | 'training-world' | 'adventure-gate';
+export type MainDestinationId = 'academy' | 'training-world' | 'adventure-gate';
 
 export interface CityDestination {
   id: MainDestinationId;
@@ -76,40 +76,21 @@ export const CITY_DESTINATIONS: CityDestination[] = [
     sealPinyin: 'xué',
   },
   {
-    id: 'lantern-square',
-    hanziName: '灯市广场',
-    pinyinName: 'Dēngshì Guǎngchǎng',
-    englishName: 'Lantern Square',
-    roleTitle: 'Game World',
-    shortDesc:
-      'A glowing festival square beneath crimson lanterns where three interactive Mandarin games are being prepared.',
-    atmosphereQuoteZh: '灯火阑珊处',
-    atmosphereQuotePinyin: 'Dēnghuǒ lánshān chù',
-    atmosphereQuoteEn: 'Where the evening lanterns warmly gleam.',
-    imageUrl: ASSETS.market,
-    mapX: 75,
-    mapY: 62,
-    glowWidth: 22,
-    glowHeight: 32,
-    sealChar: '乐',
-    sealPinyin: 'lè',
-  },
-  {
     id: 'training-world',
     hanziName: '演练天地',
     pinyinName: 'Yǎnliàn Tiāndì',
     englishName: 'Training World',
-    roleTitle: 'Interactive Practice Realm',
+    roleTitle: 'Interactive Practice & Games',
     shortDesc:
-      'Enter six immersive experiences — Balloon Challenge, Time Traveler, Puzzle Master, Mystery Box, Acting Studio, and Phone Chat — plus focused skill benches.',
+      'Enter one unified adventure sanctuary hosting six signature experiences — Balloon Challenge, Time Traveler, Puzzle Master, Mystery Box, Acting Studio, and Phone Chat — alongside classic festival games and focused skill benches.',
     atmosphereQuoteZh: '温故而知新',
     atmosphereQuotePinyin: 'Wēn gù ér zhī xīn',
     atmosphereQuoteEn: 'By revisiting what you know, you master what comes next.',
-    imageUrl: ASSETS.courtyard,
-    mapX: 40,
-    mapY: 64,
-    glowWidth: 20,
-    glowHeight: 30,
+    imageUrl: ASSETS.market,
+    mapX: 67,
+    mapY: 62,
+    glowWidth: 24,
+    glowHeight: 34,
     sealChar: '练',
     sealPinyin: 'liàn',
   },

@@ -253,10 +253,10 @@ export const ChineseAcademy: React.FC<ChineseAcademyProps> = ({
                         setScores(loadGameScores());
                       }
                     }}
-                    className={`inline-flex items-center gap-2.5 border px-4 py-2.5 text-left transition-all ${
+                    className={`inline-flex items-center gap-2.5 border px-4 py-2.5 text-left transition-[border-color,background-color,box-shadow] ${
                       active
                         ? 'border-[#E5C17B] bg-[#8F2028] text-[#F1E5CC] shadow-lg'
-                        : 'border-[#D5A34A]/38 bg-[#10201E]/78 text-[#F1E5CC]/82 hover:border-[#E5C17B]'
+                        : 'border-[#D5A34A]/38 bg-[#10201E]/88 text-[#F1E5CC]/82 hover:border-[#E5C17B]'
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0 text-[#E5C17B]" />
@@ -299,7 +299,7 @@ export const ChineseAcademy: React.FC<ChineseAcademyProps> = ({
                   return (
                     <article
                       key={lesson.id}
-                      className="group flex flex-col overflow-hidden border border-[#D5A34A]/50 bg-[#10201E]/88 shadow-[0_18px_46px_-14px_rgba(0,0,0,0.75)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#E5C17B]"
+                      className="group flex flex-col overflow-hidden border border-[#D5A34A]/50 bg-[#10201E]/94 shadow-[0_18px_46px_-14px_rgba(0,0,0,0.75)] transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-[#E5C17B]"
                     >
                       <button
                         type="button"
@@ -424,7 +424,7 @@ export const ChineseAcademy: React.FC<ChineseAcademyProps> = ({
               masteredVocab={masteredVocab}
               scores={scores}
               onJumpLesson={handleJumpLesson}
-              onOpenLanternSquare={() => onNavigateDestination('lantern-square')}
+              onOpenLanternSquare={() => onNavigateDestination('training-world')}
               onOpenAdventureGate={() => onNavigateDestination('adventure-gate')}
             />
           )}

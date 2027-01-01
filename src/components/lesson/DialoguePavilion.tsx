@@ -220,10 +220,10 @@ export const DialoguePavilion: React.FC<DialoguePavilionProps> = ({
           return (
             <div
               key={ch.key}
-              className={`flex items-center gap-4 border p-4 backdrop-blur-md transition-all duration-300 ${
+              className={`flex items-center gap-4 border p-4 transition-[border-color,background-color,box-shadow] duration-200 ${
                 isSpeaking
-                  ? 'border-[#E5C17B] bg-[#10201E]/90 shadow-[0_0_28px_rgba(213,163,74,0.3)]'
-                  : 'border-[#D5A34A]/30 bg-[#10201E]/68'
+                  ? 'border-[#E5C17B] bg-[#10201E]/94 shadow-[0_0_24px_rgba(213,163,74,0.28)]'
+                  : 'border-[#D5A34A]/30 bg-[#10201E]/86'
               }`}
             >
               <div className="relative h-16 w-16 shrink-0 overflow-hidden border border-[#D5A34A]/65 bg-[#182D2B] sm:h-20 sm:w-20">
@@ -270,7 +270,7 @@ export const DialoguePavilion: React.FC<DialoguePavilionProps> = ({
                 className={`flex ${isA ? 'justify-start' : 'justify-end'}`}
               >
                 <div
-                  className={`flex w-full max-w-2xl items-start gap-4 border p-5 transition-all duration-300 md:p-6 ${
+                  className={`flex w-full max-w-2xl items-start gap-4 border p-5 transition-[border-color,background-color,box-shadow] duration-200 md:p-6 ${
                     isActive
                       ? 'border-[#E5C17B] bg-[#F1E5CC] shadow-[0_14px_34px_rgba(0,0,0,0.55),0_0_22px_rgba(213,163,74,0.28)]'
                       : isA
@@ -411,7 +411,7 @@ export const DialoguePavilion: React.FC<DialoguePavilionProps> = ({
                   type="button"
                   disabled={disabled}
                   onClick={() => handleSelectChoice(idx)}
-                  className={`flex items-start justify-between gap-3 border p-5 text-left transition-all ${cls}`}
+                  className={`flex items-start justify-between gap-3 border p-5 text-left transition-colors ${cls}`}
                 >
                   <ChineseText
                     zh={choice.zh}

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Calendar, Check, Clock, HelpCircle, Lock, Play, X } from 'lucide-react';
+import { TRAINING_WORLD_ASSETS } from '../../../data/trainingWorldAssets';
 import { generateTimeTravelerTasks } from '../../../data/trainingWorldContent';
 import {
   ReviewRecord,
@@ -260,124 +261,169 @@ export const TimeTraveler: React.FC<TimeTravelerProps> = ({
         onReset={handleFreshRun}
       />
 
-      {done ? (
-        <div className="p-5 md:p-8">
-          <TrainingSessionSummary
-            titleZh="三世历法，皆已贯通！"
-            titlePinyin="Sān shì lìfǎ, jiē yǐ guàntōng!"
-            titleEn="Past, Present & Future Checkpoints Unlocked"
-            score={score}
-            maxScore={maxScore}
-            stars={stars}
-            stats={[
-              { label: 'Eras Unlocked', value: `${unlockedEras.length} / 3` },
-              { label: 'Hints Used', value: `${hintsUsed}` },
-            ]}
-            reviewItems={review}
-            difficulty={difficulty}
-            muted={muted}
-            onReplay={handleFreshRun}
-            onBackToHub={onBackToHub}
-            onNextDifficulty={onNextDifficulty}
-          />
-        </div>
-      ) : !started ? (
-        <div className="mx-auto max-w-3xl space-y-6 px-6 py-10">
-          <div className="grid gap-3 sm:grid-cols-3">
-            {(['past', 'present', 'future'] as TimeEraId[]).map((eraId) => (
-              <div
-                key={eraId}
-                className={`border border-[#D5A34A]/45 bg-gradient-to-b p-4 ${ERA_META[eraId].bgClass}`}
-              >
-                <Clock className="mb-2 h-4 w-4 text-[#E5C17B]" />
-                <ChineseText
-                  zh={ERA_META[eraId].zh}
-                  pinyin={ERA_META[eraId].pinyin}
-                  en={ERA_META[eraId].en}
-                  size="sm"
-                  tone="light"
-                  align="left"
-                />
-                <p className="mt-2 text-xs text-[#F1E5CC]/78">{ERA_META[eraId].desc}</p>
-              </div>
-            ))}
-          </div>
+      <div className="relative overflow-hidden">
+        {/* Full-bleed Celestial Observatory & Time Portal Backdrop */}
+        <img
+          src={TRAINING_WORLD_ASSETS.timePortal}
+          alt="Ancient Chinese celestial observatory terrace with bronze and jade armillary sphere time portal"
+          referrerPolicy="no-referrer"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-52 transition-transform duration-700"
+          style={{
+            transform:
+              started && task
+                ? task.era === 'past'
+                  ? 'scale(1.06) translateX(2%)'
+                  : task.era === 'future'
+                  ? 'scale(1.06) translateX(-2%)'
+                  : 'scale(1.02)'
+                : 'scale(1)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              started && task
+                ? task.era === 'past'
+                  ? 'linear-gradient(180deg, rgba(64,46,28,0.68) 0%, rgba(16,32,30,0.48) 55%, rgba(16,32,30,0.92) 100%)'
+                  : task.era === 'future'
+                  ? 'linear-gradient(180deg, rgba(22,26,48,0.72) 0%, rgba(16,32,30,0.52) 55%, rgba(16,32,30,0.92) 100%)'
+                  : 'linear-gradient(180deg, rgba(16,32,30,0.58) 0%, rgba(16,32,30,0.42) 55%, rgba(16,32,30,0.92) 100%)'
+                : 'linear-gradient(180deg, rgba(16,32,30,0.55) 0%, rgba(16,32,30,0.42) 55%, rgba(16,32,30,0.92) 100%)',
+          }}
+        />
 
-          <div className="silk-surface space-y-4 border border-[#D5A34A] p-6">
-            <p className="text-xs font-bold tracking-[0.16em] text-[#8F2028] uppercase">
-              Mission Briefing · Dynamic Calendar Gates
-            </p>
-            <p className="text-sm leading-relaxed text-[#29231F]/88">
-              Journey across Past, Present, and Future using dynamically generated Gregorian dates and mathematically exact weekdays (including leap-year February 29 dates). Solving each Chinese calendar challenge turns the temporal gate seal and unlocks the next era.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                playChime('enter', muted);
-                setStarted(true);
-              }}
-              className="inline-flex min-h-[44px] items-center gap-2 bg-[#8F2028] px-6 py-3 text-xs font-semibold tracking-[0.14em] text-[#F1E5CC] uppercase hover:bg-[#A92831]"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span>Open the Temporal Desk</span>
-            </button>
-          </div>
-        </div>
-      ) : (
-        task && (
-          <div className={`bg-gradient-to-b p-5 md:p-8 ${activeEra.bgClass}`}>
-            {/* Three-Era Timeline Bar */}
-            <div className="mb-6 grid grid-cols-3 gap-2 md:gap-4">
-              {(['past', 'present', 'future'] as TimeEraId[]).map((eraId) => {
-                const isActive = task.era === eraId;
-                const isUnlocked = unlockedEras.includes(eraId);
-                return (
+        {/* Rotating Armillary Portal Rings */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 260 260"
+          className="pointer-events-none absolute left-1/2 top-8 h-64 w-64 -translate-x-1/2 opacity-22 md:h-80 md:w-80"
+        >
+          <circle cx="130" cy="130" r="118" fill="none" stroke="#E5C17B" strokeWidth="1" strokeDasharray="6 8" className="origin-center animate-portal-spin" />
+          <circle cx="130" cy="130" r="96" fill="none" stroke="#9AD0C2" strokeWidth="1.2" strokeDasharray="18 10" className="origin-center animate-portal-spin-reverse" />
+          <circle cx="130" cy="130" r="70" fill="none" stroke="#D5A34A" strokeWidth="0.9" />
+        </svg>
+
+        <div className="relative z-10">
+          {done ? (
+            <div className="p-5 md:p-8">
+              <TrainingSessionSummary
+                titleZh="三世历法，皆已贯通！"
+                titlePinyin="Sān shì lìfǎ, jiē yǐ guàntōng!"
+                titleEn="Past, Present & Future Checkpoints Unlocked"
+                score={score}
+                maxScore={maxScore}
+                stars={stars}
+                stats={[
+                  { label: 'Eras Unlocked', value: `${unlockedEras.length} / 3` },
+                  { label: 'Hints Used', value: `${hintsUsed}` },
+                ]}
+                reviewItems={review}
+                difficulty={difficulty}
+                muted={muted}
+                onReplay={handleFreshRun}
+                onBackToHub={onBackToHub}
+                onNextDifficulty={onNextDifficulty}
+              />
+            </div>
+          ) : !started ? (
+            <div className="mx-auto max-w-3xl space-y-6 px-6 py-12">
+              <div className="grid gap-3 sm:grid-cols-3">
+                {(['past', 'present', 'future'] as TimeEraId[]).map((eraId) => (
                   <div
                     key={eraId}
-                    className={`flex items-center justify-between gap-2 border px-3 py-2.5 transition-all ${
-                      isActive
-                        ? 'border-[#E5C17B] bg-[#10201E]/92 shadow-[0_0_20px_rgba(213,163,74,0.22)]'
-                        : 'border-[#D5A34A]/25 bg-[#10201E]/55 opacity-75'
-                    }`}
+                    className={`border border-[#D5A34A]/55 bg-gradient-to-b p-4 backdrop-blur-sm ${ERA_META[eraId].bgClass}`}
                   >
+                    <Clock className="mb-2 h-4 w-4 text-[#E5C17B]" />
                     <ChineseText
-                      zh={ERA_META[eraId].zh.split(' · ')[0]}
-                      pinyin={ERA_META[eraId].pinyin.split(' · ')[0]}
+                      zh={ERA_META[eraId].zh}
+                      pinyin={ERA_META[eraId].pinyin}
                       en={ERA_META[eraId].en}
-                      size="xs"
+                      size="sm"
                       tone="light"
                       align="left"
                     />
-                    {isUnlocked ? (
-                      <Check className="h-4 w-4 shrink-0 text-[#9AD0C2]" />
-                    ) : isActive ? (
-                      <Calendar className="h-4 w-4 shrink-0 text-[#E5C17B]" />
-                    ) : (
-                      <Lock className="h-3.5 w-3.5 shrink-0 text-[#F1E5CC]/40" />
-                    )}
+                    <p className="mt-2 text-xs text-[#F1E5CC]/82">{ERA_META[eraId].desc}</p>
                   </div>
-                );
-              })}
-            </div>
-
-            {/* Active Challenge Desk */}
-            <div className="silk-surface mx-auto max-w-4xl space-y-5 border-2 border-[#D5A34A] p-5 md:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#29231F]/15 pb-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="bg-[#182D2B] px-2.5 py-1 text-[10px] font-bold tracking-[0.12em] text-[#E5C17B] uppercase">
-                    {activeEra.en} · {task.kindLabel}
-                  </span>
-                  <SourceBadge kind={task.source} tone="dark" />
-                </div>
-                <span className="text-xs font-semibold text-[#8F5B1F] tabular-nums">
-                  Score: {score} / {maxScore}
-                </span>
+                ))}
               </div>
 
-              <div className="space-y-2.5">
-                <p className="text-sm font-semibold text-[#29231F]">{task.promptEn}</p>
-                <div className="inline-block border-l-4 border-[#8F2028] bg-white/85 px-4 py-3">
-                  <ChineseText
+              <div className="silk-surface imperial-shadow space-y-4 border border-[#D5A34A]/70 p-7">
+                <p className="text-xs font-semibold text-[#8F2028]">
+                  Celestial Observatory · Dynamic Calendar Gates
+                </p>
+                <p className="text-sm leading-relaxed text-[#29231F]/88">
+                  Journey across Past, Present, and Future using dynamically generated Gregorian dates and mathematically exact weekdays (including leap-year February 29 dates). Solving each Chinese calendar gate turns the armillary ring and unlocks the next era.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playChime('enter', muted);
+                    setStarted(true);
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 bg-[#8F2028] px-6 py-3 text-xs font-semibold tracking-[0.12em] text-[#F1E5CC] transition-colors hover:bg-[#A92831]"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current text-[#E5C17B]" />
+                  <span>Activate Time Portal</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            task && (
+              <div className="p-5 md:p-8">
+                {/* Three-Era Timeline Portal Bar */}
+                <div className="mb-6 grid grid-cols-3 gap-2 md:gap-4">
+                  {(['past', 'present', 'future'] as TimeEraId[]).map((eraId) => {
+                    const isActive = task.era === eraId;
+                    const isUnlocked = unlockedEras.includes(eraId);
+                    return (
+                      <div
+                        key={eraId}
+                        className={`flex items-center justify-between gap-2 border px-3 py-2.5 backdrop-blur-md transition-all ${
+                          isActive
+                            ? 'border-[#E5C17B] bg-[#10201E]/92 shadow-[0_0_24px_rgba(229,193,123,0.3)]'
+                            : 'border-[#D5A34A]/30 bg-[#10201E]/60 opacity-80'
+                        }`}
+                      >
+                        <ChineseText
+                          zh={ERA_META[eraId].zh.split(' · ')[0]}
+                          pinyin={ERA_META[eraId].pinyin.split(' · ')[0]}
+                          en={ERA_META[eraId].en}
+                          size="xs"
+                          tone="light"
+                          align="left"
+                        />
+                        {isUnlocked ? (
+                          <Check className="h-4 w-4 shrink-0 text-[#9AD0C2]" />
+                        ) : isActive ? (
+                          <Calendar className="h-4 w-4 shrink-0 text-[#E5C17B]" />
+                        ) : (
+                          <Lock className="h-3.5 w-3.5 shrink-0 text-[#F1E5CC]/45" />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Active Challenge Observatory Desk */}
+                <div className="animate-stage-in silk-surface imperial-shadow mx-auto max-w-4xl space-y-5 border border-[#D5A34A]/75 p-5 md:p-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#29231F]/15 pb-3">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-semibold text-[#8F2028]">
+                        {activeEra.en} · {task.kindLabel}
+                      </span>
+                      <SourceBadge kind={task.source} tone="dark" />
+                    </div>
+                    <span className="text-xs font-semibold text-[#8F5B1F] tabular-nums">
+                      Score: {score} / {maxScore}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <p className="text-sm font-semibold text-[#29231F]">{task.promptEn}</p>
+                    <div className="inline-block border border-[#D5A34A]/45 bg-white/88 px-5 py-3.5 shadow-sm">
+                      <ChineseText
                     zh={task.promptZh}
                     pinyin={task.promptPinyin}
                     size="lg"
@@ -578,6 +624,8 @@ export const TimeTraveler: React.FC<TimeTravelerProps> = ({
           </div>
         )
       )}
+        </div>
+      </div>
     </div>
   );
 };

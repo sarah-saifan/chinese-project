@@ -6,7 +6,6 @@ import { SettingsModal } from './components/SettingsModal';
 import { TopBar } from './components/TopBar';
 import { AdventureGate } from './components/destinations/AdventureGate';
 import { AcademyTab, ChineseAcademy } from './components/destinations/ChineseAcademy';
-import { LanternSquare } from './components/destinations/LanternSquare';
 import { TrainingWorld } from './components/destinations/TrainingWorld';
 import {
   AdventureState,
@@ -45,14 +44,18 @@ function loadCityState(): SavedCityState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<SavedCityState>;
-    const validIds: MainDestinationId[] = ['academy', 'lantern-square', 'training-world', 'adventure-gate'];
-    const visited = Array.isArray(parsed.visitedDestinations)
-      ? parsed.visitedDestinations.filter((id): id is MainDestinationId =>
-          validIds.includes(id as MainDestinationId)
-        )
-      : [];
+    const validIds: MainDestinationId[] = ['academy', 'training-world', 'adventure-gate'];
+    const visitedRaw = Array.isArray(parsed.visitedDestinations) ? parsed.visitedDestinations : [];
+    const visitedSet = new Set<MainDestinationId>();
+    for (const id of visitedRaw) {
+      if ((id as string) === 'lantern-square') {
+        visitedSet.add('training-world');
+      } else if (validIds.includes(id as MainDestinationId)) {
+        visitedSet.add(id as MainDestinationId);
+      }
+    }
     return {
-      visitedDestinations: visited,
+      visitedDestinations: Array.from(visitedSet),
       muted: Boolean(parsed.muted),
     };
   } catch {
@@ -200,7 +203,6 @@ export default function App() {
 
   const activeDestination: MainDestinationId | null =
     route === 'academy' ||
-    route === 'lantern-square' ||
     route === 'training-world' ||
     route === 'adventure-gate'
       ? route
@@ -271,20 +273,12 @@ export default function App() {
             />
           )}
 
-          {route === 'lantern-square' && (
-            <LanternSquare
-              muted={effectiveMuted}
-              onReturnToCity={() => navigateWithTransition('map')}
-              onNavigateDestination={(id) => navigateWithTransition(id)}
-              onMistake={handleRecordMistake}
-              onScoreSaved={() => setTotalStars(computeTotalPracticeStars())}
-            />
-          )}
-
           {route === 'training-world' && (
             <TrainingWorld
               muted={effectiveMuted}
               onReturnToCity={() => navigateWithTransition('map')}
+              onMistake={handleRecordMistake}
+              onScoreSaved={() => setTotalStars(computeTotalPracticeStars())}
             />
           )}
 

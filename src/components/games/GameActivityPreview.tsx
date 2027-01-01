@@ -11,7 +11,7 @@ interface GameActivityPreviewProps {
  * Compact, self-explanatory visual diagrams for each mini-game card.
  * Each activity shows its actual mechanic at a glance using canonical Chinese + Pinyin.
  */
-export const GameActivityPreview: React.FC<GameActivityPreviewProps> = ({
+export const GameActivityPreview: React.FC<GameActivityPreviewProps> = React.memo(({
   kind,
   compact = false,
 }) => {
@@ -277,4 +277,5 @@ export const GameActivityPreview: React.FC<GameActivityPreviewProps> = ({
         </div>
       );
   }
-};
+});
+GameActivityPreview.displayName = 'GameActivityPreview';

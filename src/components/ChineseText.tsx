@@ -99,7 +99,7 @@ const ALIGN_CLASSES: Record<ChineseTextAlign, string> = {
   right: 'items-end text-right',
 };
 
-export const ChineseText: React.FC<ChineseTextProps> = ({
+export const ChineseText: React.FC<ChineseTextProps> = React.memo(({
   zh,
   pinyin,
   en,
@@ -139,4 +139,5 @@ export const ChineseText: React.FC<ChineseTextProps> = ({
       )}
     </Component>
   );
-};
+});
+ChineseText.displayName = 'ChineseText';

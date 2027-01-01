@@ -7,6 +7,7 @@ import {
   Volume2,
   Wifi,
 } from 'lucide-react';
+import { TRAINING_WORLD_ASSETS } from '../../../data/trainingWorldAssets';
 import {
   buildChatTurnTarget,
   getCanonicalDialogueScripts,
@@ -248,7 +249,7 @@ export const PhoneChatSimulation: React.FC<PhoneChatSimulationProps> = ({
                 correctPinyin: currentLine.pinyin,
                 correctEn: currentLine.en,
                 correct: false,
-                explanation: `Canonical textbook reply: ${currentLine.zh} (${currentLine.pinyin}).`,
+                explanation: 'Compare your reply with the canonical textbook message above.',
                 audioZh: currentLine.zh,
                 source: 'original',
               },
@@ -335,44 +336,57 @@ export const PhoneChatSimulation: React.FC<PhoneChatSimulationProps> = ({
         resetLabel="All Chats"
       />
 
-      <div className="p-5 md:p-7">
-        {phase === 'select' && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-bold tracking-[0.16em] text-[#E5C17B] uppercase">
-                Choose a Textbook Conversation Thread
-              </p>
-              <SourceBadge kind="original" tone="light" />
-            </div>
+      <div className="relative overflow-hidden">
+        {/* Ambient dusk teahouse street backdrop */}
+        <img
+          src={TRAINING_WORLD_ASSETS.phoneBackdrop}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_68%_45%,rgba(24,45,43,0.45),rgba(11,22,20,0.88)_65%,rgba(8,16,15,0.96)_100%)]"
+          aria-hidden="true"
+        />
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {scripts.map((sc) => (
-                <button
-                  key={sc.id}
-                  type="button"
-                  onClick={() => handleOpenChat(sc)}
-                  className="flex flex-col justify-between gap-3 border border-[#D5A34A]/40 bg-[#182D2B]/80 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-[#E5C17B]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="bg-[#8F2028] px-2.5 py-0.5 text-[10px] font-bold text-[#F1E5CC] uppercase">
-                      {sc.label}
-                    </span>
-                    <MessageSquare className="h-4 w-4 text-[#E5C17B]" />
-                  </div>
-                  <ChineseText
-                    zh={sc.speakers[0]?.zh ?? ''}
-                    pinyin={sc.speakers[0]?.pinyin ?? ''}
-                    en={`Chat with ${sc.speakers[0]?.en ?? ''}`}
-                    size="md"
-                    tone="light"
-                    align="left"
-                  />
-                  <p className="text-xs text-[#F1E5CC]/75">{sc.settingEn}</p>
-                </button>
-              ))}
+        <div className="relative z-10 p-5 md:p-7">
+          {phase === 'select' && (
+            <div className="animate-stage-in space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold tracking-[0.16em] text-[#E5C17B] uppercase drop-shadow">
+                  Choose a Textbook Conversation Thread
+                </p>
+                <SourceBadge kind="original" tone="light" />
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {scripts.map((sc) => (
+                  <button
+                    key={sc.id}
+                    type="button"
+                    onClick={() => handleOpenChat(sc)}
+                    className="group flex flex-col justify-between gap-3 border border-[#D5A34A]/50 bg-[#10201E]/82 p-5 text-left shadow-xl backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#E5C17B] hover:bg-[#182D2B]/90"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="bg-[#8F2028] px-2.5 py-0.5 text-[10px] font-bold text-[#F1E5CC] uppercase">
+                        {sc.label}
+                      </span>
+                      <MessageSquare className="h-4 w-4 text-[#E5C17B] transition-transform group-hover:scale-110" />
+                    </div>
+                    <ChineseText
+                      zh={sc.speakers[0]?.zh ?? ''}
+                      pinyin={sc.speakers[0]?.pinyin ?? ''}
+                      en={`Chat with ${sc.speakers[0]?.en ?? ''}`}
+                      size="md"
+                      tone="light"
+                      align="left"
+                    />
+                    <p className="text-xs text-[#F1E5CC]/75">{sc.settingEn}</p>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
         {phase === 'chat' && activeScript && (
           <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_420px]">
@@ -473,11 +487,11 @@ export const PhoneChatSimulation: React.FC<PhoneChatSimulationProps> = ({
             </div>
 
             {/* Right: Realistic Smartphone Handset Frame */}
-            <div className="mx-auto flex w-full max-w-[420px] flex-col overflow-hidden rounded-[26px] border-[6px] border-[#2C2824] bg-[#0F1817] shadow-2xl">
+            <div className="animate-stage-in mx-auto flex w-full max-w-[420px] flex-col overflow-hidden rounded-[30px] border-[6px] border-[#3A3128] bg-[#0F1817] shadow-[0_28px_70px_rgba(0,0,0,0.68),0_0_0_1px_rgba(229,193,123,0.35)]">
               {/* Status Bar */}
               <div className="flex items-center justify-between bg-[#0B1211] px-5 py-2 text-[10px] font-semibold text-[#F1E5CC]/75">
                 <span className="tabular-nums">09:12</span>
-                <div className="h-3.5 w-16 rounded-full bg-black/70" aria-hidden="true" />
+                <div className="h-3.5 w-16 rounded-full bg-black/80 ring-1 ring-white/10" aria-hidden="true" />
                 <Wifi className="h-3 w-3 text-[#E5C17B]" />
               </div>
 
@@ -513,15 +527,15 @@ export const PhoneChatSimulation: React.FC<PhoneChatSimulationProps> = ({
                 {messages.map((msg) => (
                   <div
                     key={msg.id}
-                    className={`flex flex-col ${
+                    className={`animate-stage-in flex flex-col ${
                       msg.sender === 'me' ? 'items-end' : 'items-start'
                     }`}
                   >
                     <div
-                      className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 shadow ${
+                      className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 shadow-md ${
                         msg.sender === 'me'
-                          ? 'rounded-tr-sm bg-[#8F2028] text-[#F1E5CC]'
-                          : 'rounded-tl-sm border border-[#D5A34A]/30 bg-[#1F3532] text-[#F1E5CC]'
+                          ? 'rounded-tr-sm bg-[#8F2028] text-[#F1E5CC] ring-1 ring-[#E5C17B]/25'
+                          : 'rounded-tl-sm border border-[#D5A34A]/35 bg-[#1F3532]/95 text-[#F1E5CC]'
                       }`}
                     >
                       <div className="flex items-start gap-2">
@@ -551,8 +565,22 @@ export const PhoneChatSimulation: React.FC<PhoneChatSimulationProps> = ({
                 ))}
 
                 {typing && (
-                  <div className="self-start rounded-2xl border border-[#D5A34A]/25 bg-[#1F3532] px-4 py-2 text-xs text-[#E5C17B]">
-                    typing…
+                  <div
+                    className="animate-stage-in flex items-center gap-1.5 self-start rounded-2xl rounded-tl-sm border border-[#D5A34A]/30 bg-[#1F3532] px-4 py-3"
+                    aria-label="Partner is typing"
+                  >
+                    <span
+                      className="animate-typing-dot h-2 w-2 rounded-full bg-[#E5C17B]"
+                      style={{ animationDelay: '0ms' }}
+                    />
+                    <span
+                      className="animate-typing-dot h-2 w-2 rounded-full bg-[#E5C17B]"
+                      style={{ animationDelay: '160ms' }}
+                    />
+                    <span
+                      className="animate-typing-dot h-2 w-2 rounded-full bg-[#E5C17B]"
+                      style={{ animationDelay: '320ms' }}
+                    />
                   </div>
                 )}
 
@@ -624,6 +652,7 @@ export const PhoneChatSimulation: React.FC<PhoneChatSimulationProps> = ({
             onNextDifficulty={onNextDifficulty}
           />
         )}
+        </div>
       </div>
     </div>
   );

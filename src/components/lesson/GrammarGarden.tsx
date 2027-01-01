@@ -174,7 +174,7 @@ export const GrammarGarden: React.FC<GrammarGardenProps> = ({
                     playChime('select', muted);
                     speakMandarin(item.zh, muted);
                   }}
-                  className={`flex min-w-[56px] flex-col items-center border px-2.5 py-2.5 transition-all ${
+                  className={`flex min-w-[56px] flex-col items-center border px-2.5 py-2.5 transition-[transform,border-color,background-color] ${
                     isActive
                       ? 'border-[#8F2028] bg-[#8F2028] text-[#F1E5CC] -translate-y-0.5'
                       : isOne
