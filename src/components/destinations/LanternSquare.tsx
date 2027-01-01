@@ -23,6 +23,7 @@ import {
   PracticeMistake,
   computeLanternSquareStars,
 } from '../../data/adventureState';
+import { GameActivityPreview } from '../games/GameActivityPreview';
 import { ListeningDetectiveGame } from '../games/ListeningDetectiveGame';
 import { MemoryChallengeGame } from '../games/MemoryChallengeGame';
 import { SentenceBuilderGame } from '../games/SentenceBuilderGame';
@@ -339,7 +340,7 @@ export const LanternSquare: React.FC<LanternSquareProps> = ({
                         </div>
                       </div>
 
-                      <div className="mt-5">
+                      <div className="mt-4">
                         <ChineseText
                           as="h2"
                           zh={game.titleZh}
@@ -350,12 +351,29 @@ export const LanternSquare: React.FC<LanternSquareProps> = ({
                           align="left"
                           zhClassName="text-2xl"
                           pinyinClassName="text-xs text-[#E5C17B]/92 mt-1"
-                          enClassName="font-display text-sm tracking-[0.06em] text-[#F1E5CC]/85 mt-1"
+                          enClassName="font-display text-sm font-semibold tracking-[0.04em] text-[#F1E5CC] mt-1"
                         />
                       </div>
+
+                      <div className="mt-4 w-full">
+                        <GameActivityPreview
+                          kind={
+                            game.id === 'lantern-listening'
+                              ? 'listening'
+                              : game.id === 'sentence-courtyard'
+                              ? 'sentence-builder'
+                              : 'word-match'
+                          }
+                          compact
+                        />
+                      </div>
+
+                      <p className="mt-3 text-xs leading-relaxed text-[#F1E5CC]/85">
+                        {game.description}
+                      </p>
                     </div>
 
-                    <div className="mt-7 flex w-full items-center justify-between border-t border-[#D5A34A]/20 pt-4 text-xs text-[#E5C17B]/90">
+                    <div className="mt-5 flex w-full items-center justify-between border-t border-[#D5A34A]/20 pt-3.5 text-xs font-medium text-[#E5C17B]/95">
                       <span>{game.focusLabel}</span>
                       <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                     </div>

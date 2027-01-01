@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { DISTRICTS, District, DistrictId } from '../data/curriculum';
 import { playChime, speakMandarin } from '../utils/audio';
+import { AnnotatedProse } from './AnnotatedProse';
 import { ChineseText } from './ChineseText';
 
 type SceneTab = 'dialogue' | 'vocab' | 'grammar' | 'trial';
@@ -432,7 +433,7 @@ export const LandmarkScene: React.FC<LandmarkSceneProps> = ({
                     >
                       {chosenReply.correct ? 'Well spoken —' : 'Language note —'}
                     </span>
-                    {chosenReply.feedback}
+                    <AnnotatedProse text={chosenReply.feedback} tone="dark" />
                   </div>
 
                   <div className="flex flex-col justify-between gap-4 border border-[#D5A34A]/45 bg-[#29231F]/5 p-5 md:flex-row md:items-center">
@@ -536,7 +537,12 @@ export const LandmarkScene: React.FC<LandmarkSceneProps> = ({
                         </div>
                         {item.note && (
                           <p className="mt-2 text-xs leading-relaxed text-[#B96842]">
-                            {item.note}
+                            <AnnotatedProse
+                              text={item.note}
+                              tone="dark"
+                              zhClassName="text-[#B96842]"
+                              pinyinClassName="text-[#8F2028]"
+                            />
                           </p>
                         )}
                       </div>
@@ -600,7 +606,7 @@ export const LandmarkScene: React.FC<LandmarkSceneProps> = ({
                     {point.title}
                   </h3>
                   <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#29231F]/80">
-                    {point.explanation}
+                    <AnnotatedProse text={point.explanation} tone="dark" />
                   </p>
 
                   <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -641,7 +647,7 @@ export const LandmarkScene: React.FC<LandmarkSceneProps> = ({
                   {district.culturalInsight.title}
                 </h3>
                 <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-[#F1E5CC]/85">
-                  {district.culturalInsight.body}
+                  <AnnotatedProse text={district.culturalInsight.body} tone="light" />
                 </p>
               </div>
 
@@ -759,7 +765,7 @@ export const LandmarkScene: React.FC<LandmarkSceneProps> = ({
                         >
                           {isQuestionCorrect ? 'Correct —' : 'Not quite —'}
                         </span>
-                        {currentQuestion.explanation}
+                        <AnnotatedProse text={currentQuestion.explanation} tone="dark" />
                       </p>
 
                       <button

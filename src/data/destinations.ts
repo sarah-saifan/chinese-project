@@ -1,6 +1,6 @@
 import { ASSETS } from './curriculum';
 
-export type MainDestinationId = 'academy' | 'lantern-square' | 'adventure-gate';
+export type MainDestinationId = 'academy' | 'lantern-square' | 'training-world' | 'adventure-gate';
 
 export interface CityDestination {
   id: MainDestinationId;
@@ -95,6 +95,25 @@ export const CITY_DESTINATIONS: CityDestination[] = [
     sealPinyin: 'lè',
   },
   {
+    id: 'training-world',
+    hanziName: '演练天地',
+    pinyinName: 'Yǎnliàn Tiāndì',
+    englishName: 'Training World',
+    roleTitle: 'Interactive Practice Realm',
+    shortDesc:
+      'Enter six immersive experiences — Balloon Challenge, Time Traveler, Puzzle Master, Mystery Box, Acting Studio, and Phone Chat — plus focused skill benches.',
+    atmosphereQuoteZh: '温故而知新',
+    atmosphereQuotePinyin: 'Wēn gù ér zhī xīn',
+    atmosphereQuoteEn: 'By revisiting what you know, you master what comes next.',
+    imageUrl: ASSETS.courtyard,
+    mapX: 40,
+    mapY: 64,
+    glowWidth: 20,
+    glowHeight: 30,
+    sealChar: '练',
+    sealPinyin: 'liàn',
+  },
+  {
     id: 'adventure-gate',
     hanziName: '冒险之门',
     pinyinName: 'Màoxiǎn zhī Mén',
@@ -150,50 +169,50 @@ export const ACADEMY_LESSONS: AcademyLessonEntrance[] = [
       { zh: '买东西 · 包子', pinyin: 'mǎi dōngxi · bāozi', en: 'buy things · steamed buns' },
     ],
     culturalNote:
-      'A lively chapter doorway bridging bridge-side conversations, sharing digits with yāo (幺), and wandering the evening market.',
+      'A lively chapter doorway bridging bridge-side conversations, sharing digits with 幺 (yāo), and wandering the evening market.',
   },
 ];
 
 export const UPCOMING_GAMES: UpcomingGamePavilion[] = [
   {
     id: 'lantern-listening',
-    indexLabel: 'Pavilion I',
+    indexLabel: 'Listening',
     titleZh: '听音寻灯',
     titlePinyin: 'Tīng yīn xún dēng',
-    titleEn: 'Lantern Listening',
-    taglineZh: '听声音，找灯笼',
-    taglinePinyin: 'Tīng shēngyīn, zhǎo dēnglong',
+    titleEn: 'Listening Detective',
+    taglineZh: '听声音，选词语',
+    taglinePinyin: 'Tīng shēngyīn, xuǎn cíyǔ',
     description:
-      'Listen carefully to spoken Mandarin dates, phone numbers, and evening foods from Lessons 5 and 6 to illuminate the matching paper lantern.',
-    focusLabel: 'Listening & Tones · Play Now',
+      'Listen to spoken Chinese from Lessons 5 and 6 and choose the matching word.',
+    focusLabel: 'Listening · Play Now',
     lanternChar: '听',
     lanternPinyin: 'tīng',
   },
   {
     id: 'sentence-courtyard',
-    indexLabel: 'Pavilion II',
+    indexLabel: 'Sentence Building',
     titleZh: '拼句长廊',
     titlePinyin: 'Pīn jù cháng láng',
-    titleEn: 'Sentence Courtyard',
+    titleEn: 'Sentence Builder',
     taglineZh: '连词成句',
     taglinePinyin: 'Lián cí chéng jù',
     description:
-      'Arrange shuffled Chinese word tiles with Pinyin into natural Mandarin sentences covering time expressions, cooking skills, and shopping plans.',
-    focusLabel: 'Sentence Structure · Play Now',
+      'Put the Chinese words in the right order to build sentences from Lessons 5 and 6.',
+    focusLabel: 'Sentence Building · Play Now',
     lanternChar: '句',
     lanternPinyin: 'jù',
   },
   {
     id: 'market-match',
-    indexLabel: 'Pavilion III',
+    indexLabel: 'Vocabulary & Memory',
     titleZh: '夜市寻宝',
     titlePinyin: 'Yèshì xúnbǎo',
-    titleEn: 'Market Match',
-    taglineZh: '汉字与拼音配对',
-    taglinePinyin: 'Hànzì yǔ pīnyīn pèiduì',
+    titleEn: 'Word Matching & Memory',
+    taglineZh: '词义配对 · 记忆翻牌',
+    taglinePinyin: 'Cíyì pèiduì · Jìyì fānpái',
     description:
-      'Switch between illustrated Word Matching and a tile-flipping Memory Challenge linking Chinese characters, Pinyin, and everyday meanings.',
-    focusLabel: 'Matching & Memory · Play Now',
+      'Match Chinese words with their meanings, or flip tiles to remember and find pairs.',
+    focusLabel: 'Vocabulary & Memory · Play Now',
     lanternChar: '词',
     lanternPinyin: 'cí',
   },

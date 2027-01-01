@@ -7,6 +7,7 @@ import {
   activityLabel,
 } from '../../data/adventureState';
 import { playChime, speakMandarin } from '../../utils/audio';
+import { AnnotatedProse } from '../AnnotatedProse';
 import { ChineseText } from '../ChineseText';
 
 interface MistakeReviewPanelProps {
@@ -111,7 +112,7 @@ export const MistakeReviewPanel: React.FC<MistakeReviewPanelProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {(['all', 'explore', 'word-match', 'sentence-builder', 'listening', 'missions'] as const).map(
+          {(['all', 'explore', 'word-match', 'sentence-builder', 'listening', 'missions', 'roleplay'] as const).map(
             (af) => (
               <button
                 key={af}
@@ -203,7 +204,9 @@ export const MistakeReviewPanel: React.FC<MistakeReviewPanelProps> = ({
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[#29231F]/55">
                     Question
                   </p>
-                  <p className="text-sm font-medium text-[#29231F]">{m.promptEn}</p>
+                  <p className="text-sm font-medium text-[#29231F]">
+                    <AnnotatedProse text={m.promptEn} tone="dark" />
+                  </p>
                   {m.promptZh && m.promptPinyin && (
                     <ChineseText
                       zh={m.promptZh}
@@ -250,7 +253,9 @@ export const MistakeReviewPanel: React.FC<MistakeReviewPanelProps> = ({
                   </div>
                 </div>
 
-                <p className="text-xs leading-relaxed text-[#29231F]/78">{m.explanation}</p>
+                <p className="text-xs leading-relaxed text-[#29231F]/78">
+                  <AnnotatedProse text={m.explanation} tone="dark" />
+                </p>
 
                 {/* Retry Controls */}
                 {!m.reviewed && (

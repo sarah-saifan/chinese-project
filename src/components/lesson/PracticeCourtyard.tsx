@@ -36,6 +36,7 @@ import { playChime, stopSpeech } from '../../utils/audio';
 import { ChineseText } from '../ChineseText';
 import { DialogueRoleplayGame } from '../games/DialogueRoleplayGame';
 import { ExploreCollectGame } from '../games/ExploreCollectGame';
+import { GameActivityPreview } from '../games/GameActivityPreview';
 import { InteractiveMissionsGame } from '../games/InteractiveMissionsGame';
 import { ListeningDetectiveGame } from '../games/ListeningDetectiveGame';
 import { MemoryChallengeGame } from '../games/MemoryChallengeGame';
@@ -43,6 +44,8 @@ import { SentenceBuilderGame } from '../games/SentenceBuilderGame';
 import { StarRow } from '../games/StarRow';
 import { TimedMissionGame } from '../games/TimedMissionGame';
 import { WordMatchingGame } from '../games/WordMatchingGame';
+import { DynamicPracticeLab } from './DynamicPracticeLab';
+import { TextbookActivitiesPanel } from './TextbookArchiveSection';
 
 interface PracticeCourtyardProps {
   lesson: LessonWorldConfig;
@@ -76,8 +79,8 @@ const GAME_CATALOG: GameCatalogItem[] = [
     zh: '探景寻词',
     pinyin: 'Tàn jǐng xún cí',
     en: 'Explore & Collect',
-    mechanicTag: 'Scene Search',
-    desc: 'Inspect glowing objects hidden inside realistic rooms to unlock stories and pack your satchel.',
+    mechanicTag: 'Vocabulary Discovery',
+    desc: 'Explore the scene and find the Chinese words.',
     scored: isLessonGameScored('explore'),
     icon: Map,
     accentClass: 'from-[#8F2028]/85 via-[#8F2028]/45 to-[#10201E]/95',
@@ -90,9 +93,9 @@ const GAME_CATALOG: GameCatalogItem[] = [
     id: 'sentence-builder',
     zh: '拼句长廊',
     pinyin: 'Pīn jù cháng láng',
-    en: 'Sentence Calligraphy Table',
-    mechanicTag: 'Drag or Tap Slots',
-    desc: 'Engrave carved signboard slots in natural Mandarin order and stamp the seal when solved.',
+    en: 'Sentence Builder',
+    mechanicTag: 'Sentence Building',
+    desc: 'Put the Chinese words in the right order.',
     scored: isLessonGameScored('sentence-builder'),
     icon: Layers,
     accentClass: 'from-[#182D2B]/90 via-[#182D2B]/55 to-[#10201E]/95',
@@ -105,9 +108,9 @@ const GAME_CATALOG: GameCatalogItem[] = [
     id: 'listening',
     zh: '听音寻灯',
     pinyin: 'Tīng yīn xún dēng',
-    en: 'Listening Investigation',
-    mechanicTag: 'Audio Casebook',
-    desc: 'Decode spoken clues with slow replay, sound-wave feedback, and pinned evidence cards.',
+    en: 'Listening Detective',
+    mechanicTag: 'Listening',
+    desc: 'Listen and choose the correct word.',
     scored: isLessonGameScored('listening'),
     icon: Ear,
     accentClass: 'from-[#10201E]/85 via-[#182D2B]/65 to-[#0E1A18]/98',
@@ -117,9 +120,9 @@ const GAME_CATALOG: GameCatalogItem[] = [
     id: 'memory',
     zh: '记忆翻牌',
     pinyin: 'Jìyì fānpái',
-    en: 'Imperial Tile Memory',
-    mechanicTag: '3D Flip Tiles',
-    desc: 'Flip carved jade-and-gold lacquer tiles to match characters & Pinyin with illustrated meanings.',
+    en: 'Memory Challenge',
+    mechanicTag: 'Memory',
+    desc: 'Remember the words and find their pairs.',
     scored: isLessonGameScored('memory'),
     icon: Grid2x2,
     accentClass: 'from-[#142523]/88 via-[#182D2B]/60 to-[#10201E]/96',
@@ -130,9 +133,9 @@ const GAME_CATALOG: GameCatalogItem[] = [
     id: 'roleplay',
     zh: '角色扮演',
     pinyin: 'Juésè bànyǎn',
-    en: 'Living Roleplay Stage',
-    mechanicTag: 'Story & Voice',
-    desc: 'Converse with animated hosts using branching responses or record your voice for self-practice.',
+    en: 'Dialogue Roleplay',
+    mechanicTag: 'Conversation',
+    desc: 'Talk with others in real-life situations.',
     scored: isLessonGameScored('roleplay'),
     icon: Mic,
     accentClass: 'from-[#29231F]/80 via-[#8F2028]/35 to-[#10201E]/96',
@@ -145,9 +148,9 @@ const GAME_CATALOG: GameCatalogItem[] = [
     id: 'timed',
     zh: '限时急务',
     pinyin: 'Xiànshí jíwù',
-    en: 'Timed Missions',
-    mechanicTag: 'Incense Timer',
-    desc: 'Short, replayable sprints: pin calendar dates, pack baskets, or dial spoken yāo (1) numbers.',
+    en: 'Timed Mission',
+    mechanicTag: 'Speed & Recall',
+    desc: 'Complete the tasks before time runs out.',
     scored: isLessonGameScored('timed'),
     icon: Timer,
     accentClass: 'from-[#B96842]/75 via-[#8F2028]/50 to-[#181512]/96',
@@ -158,9 +161,9 @@ const GAME_CATALOG: GameCatalogItem[] = [
     id: 'missions',
     zh: '实景任务',
     pinyin: 'Shíjǐng rènwu',
-    en: 'Scene Story Missions',
-    mechanicTag: 'Calendar · Basket · Phone',
-    desc: 'Complete hands-on town errands using the interactive wall calendar, shopping basket, and dialpad.',
+    en: 'Interactive Missions',
+    mechanicTag: 'Real-Life Tasks',
+    desc: 'Complete daily tasks with dates, shopping, and calls.',
     scored: isLessonGameScored('missions'),
     icon: Compass,
     accentClass: 'from-[#182D2B]/85 via-[#29231F]/55 to-[#10201E]/95',
@@ -172,8 +175,8 @@ const GAME_CATALOG: GameCatalogItem[] = [
     zh: '词义配对',
     pinyin: 'Cíyì pèiduì',
     en: 'Word Matching',
-    mechanicTag: 'Quick Pair Table',
-    desc: 'Drag or tap Chinese words with Pinyin to match illustrated meanings across the lesson.',
+    mechanicTag: 'Vocabulary',
+    desc: 'Match Chinese words with their meanings.',
     scored: isLessonGameScored('word-match'),
     icon: Puzzle,
     accentClass: 'from-[#29231F]/85 via-[#182D2B]/55 to-[#10201E]/95',
@@ -320,12 +323,10 @@ export const PracticeCourtyard: React.FC<PracticeCourtyardProps> = ({
               <span>Back to Game Quarter</span>
             </button>
 
-            {activeGame !== 'roleplay' && (
-              <div className="flex items-center gap-2 text-xs text-[#E5C17B]">
-                <span>Best:</span>
-                <StarRow stars={scores[gameKey(activeGame)]?.stars ?? 0} size="sm" />
-              </div>
-            )}
+            <div className="flex items-center gap-2 text-xs text-[#E5C17B]">
+              <span>Best:</span>
+              <StarRow stars={scores[gameKey(activeGame)]?.stars ?? 0} size="sm" />
+            </div>
           </div>
 
           {activeGame === 'explore' && (
@@ -372,7 +373,12 @@ export const PracticeCourtyard: React.FC<PracticeCourtyardProps> = ({
           )}
 
           {activeGame === 'roleplay' && (
-            <DialogueRoleplayGame lesson={lesson} muted={muted} />
+            <DialogueRoleplayGame
+              lesson={lesson}
+              muted={muted}
+              onComplete={(s, m) => handleComplete('roleplay', s, m)}
+              onMistake={onMistake}
+            />
           )}
 
           {activeGame === 'timed' && (
@@ -445,7 +451,7 @@ export const PracticeCourtyard: React.FC<PracticeCourtyardProps> = ({
                     <ChineseText
                       zh={featuredGame.zh}
                       pinyin={featuredGame.pinyin}
-                      en={`${narrative.chapterEn} — ${featuredGame.en}`}
+                      en={`${featuredGame.en} · ${narrative.chapterEn}`}
                       size="xl"
                       tone="light"
                       align="left"
@@ -454,15 +460,20 @@ export const PracticeCourtyard: React.FC<PracticeCourtyardProps> = ({
                       enClassName="font-display text-sm tracking-[0.08em] text-[#F1E5CC]/92 mt-1"
                     />
 
-                    <p className="text-xs leading-relaxed text-[#F1E5CC]/84 md:text-sm">
-                      {narrative.hookEn}
+                    <p className="text-xs font-medium leading-relaxed text-[#F1E5CC]/92 md:text-sm">
+                      {featuredGame.desc}
                     </p>
                   </div>
 
-                  <span className="inline-flex shrink-0 items-center gap-2 self-start border border-[#E5C17B] bg-[#8F2028] px-6 py-3 text-xs font-semibold tracking-[0.16em] text-[#F1E5CC] transition-colors group-hover:bg-[#A92831] md:self-end">
-                    <span>{entry ? 'Explore Again' : 'Begin Exploration'}</span>
-                    <ArrowRight className="h-4 w-4 text-[#E5C17B] transition-transform group-hover:translate-x-1" />
-                  </span>
+                  <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[240px] md:items-end">
+                    <div className="w-full">
+                      <GameActivityPreview kind={featuredGame.id} compact />
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-2 self-start border border-[#E5C17B] bg-[#8F2028] px-6 py-3 text-xs font-semibold tracking-[0.16em] text-[#F1E5CC] transition-colors group-hover:bg-[#A92831] md:self-end">
+                      <span>{entry ? 'Explore Again' : 'Explore Scene'}</span>
+                      <ArrowRight className="h-4 w-4 text-[#E5C17B] transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </div>
                 </div>
               </button>
             );
@@ -480,25 +491,30 @@ export const PracticeCourtyard: React.FC<PracticeCourtyardProps> = ({
                   key={game.id}
                   type="button"
                   onClick={() => handleOpenGame(game.id)}
-                  className="group relative flex min-h-[218px] flex-col justify-between overflow-hidden border border-[#D5A34A]/45 bg-[#10201E] p-6 text-left shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E5C17B] hover:shadow-[0_14px_30px_rgba(0,0,0,0.6),0_0_18px_rgba(213,163,74,0.22)]"
+                  className="group relative flex min-h-[264px] flex-col justify-between overflow-hidden border border-[#D5A34A]/45 bg-[#10201E] p-5 text-left shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E5C17B] hover:shadow-[0_14px_30px_rgba(0,0,0,0.6),0_0_18px_rgba(213,163,74,0.22)]"
                 >
                   <img
                     src={game.previewImage(isLesson6)}
                     alt=""
                     aria-hidden="true"
                     referrerPolicy="no-referrer"
-                    className="absolute inset-0 h-full w-full object-cover object-center opacity-32 transition-transform duration-700 group-hover:scale-105 group-hover:opacity-45"
+                    className="absolute inset-0 h-full w-full object-cover object-center opacity-28 transition-transform duration-700 group-hover:scale-105 group-hover:opacity-40"
                   />
                   <div
                     className={`absolute inset-0 bg-gradient-to-b ${game.accentClass}`}
                     aria-hidden="true"
                   />
 
-                  <div className="relative z-10 space-y-3.5">
+                  <div className="relative z-10 space-y-3">
                     <div className="flex items-start justify-between gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center border border-[#D5A34A]/60 bg-[#10201E]/85 text-[#E5C17B] transition-colors group-hover:bg-[#8F2028] group-hover:text-[#F1E5CC]">
-                        <Icon className="h-5 w-5" />
-                      </span>
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#D5A34A]/60 bg-[#10201E]/85 text-[#E5C17B] transition-colors group-hover:bg-[#8F2028] group-hover:text-[#F1E5CC]">
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className="text-[10px] font-semibold tracking-[0.14em] text-[#E5C17B] uppercase">
+                          {game.mechanicTag}
+                        </span>
+                      </div>
 
                       {game.scored ? (
                         <StarRow stars={earnedStars} size="sm" />
@@ -509,43 +525,50 @@ export const PracticeCourtyard: React.FC<PracticeCourtyardProps> = ({
                       )}
                     </div>
 
-                    <div>
-                      <span className="text-[10px] font-semibold tracking-[0.16em] text-[#E5C17B]/90 uppercase">
-                        {game.mechanicTag}
-                      </span>
-                      <div className="mt-1">
-                        <ChineseText
-                          zh={game.zh}
-                          pinyin={game.pinyin}
-                          en={game.en}
-                          size="md"
-                          tone="light"
-                          align="left"
-                          zhClassName="text-xl leading-none"
-                          pinyinClassName="text-xs text-[#E5C17B] mt-1"
-                          enClassName="font-display text-xs tracking-[0.06em] text-[#F1E5CC]/90 mt-0.5"
-                        />
-                      </div>
-                    </div>
+                    <ChineseText
+                      zh={game.zh}
+                      pinyin={game.pinyin}
+                      en={game.en}
+                      size="md"
+                      tone="light"
+                      align="left"
+                      zhClassName="text-xl leading-none"
+                      pinyinClassName="text-xs text-[#E5C17B] mt-1"
+                      enClassName="font-display text-sm font-semibold tracking-[0.04em] text-[#F1E5CC] mt-0.5"
+                    />
 
-                    <p className="text-xs leading-relaxed text-[#F1E5CC]/80">
+                    <GameActivityPreview kind={game.id} compact />
+
+                    <p className="text-xs leading-relaxed text-[#F1E5CC]/90">
                       {game.desc}
                     </p>
                   </div>
 
-                  <div className="relative z-10 mt-5 flex items-center justify-between border-t border-[#D5A34A]/25 pt-3 text-xs font-medium text-[#E5C17B]">
+                  <div className="relative z-10 mt-4 flex items-center justify-between border-t border-[#D5A34A]/25 pt-3 text-xs font-medium text-[#E5C17B]">
                     <span>
                       {entry
                         ? `Best ${entry.bestScore}/${entry.maxScore} · Play Again`
-                        : game.scored
-                        ? 'Enter Station'
-                        : 'Open Stage'}
+                        : 'Play Game'}
                     </span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </div>
                 </button>
               );
             })}
+          </div>
+
+          {/* Curriculum-Aware Dynamic Exercise Studio */}
+          <div className="border-t border-[#D5A34A]/35 pt-8">
+            <DynamicPracticeLab
+              lessonId={lesson.id}
+              muted={muted}
+              onMistake={onMistake}
+            />
+          </div>
+
+          {/* Original Textbook Comprehensive Exercises & Classroom Activity */}
+          <div className="border-t border-[#D5A34A]/35 pt-8">
+            <TextbookActivitiesPanel lessonId={lesson.id} muted={muted} />
           </div>
 
           <div className="flex justify-end">

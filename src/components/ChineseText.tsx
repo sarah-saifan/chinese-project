@@ -37,7 +37,7 @@ const SIZE_CLASSES: Record<
   xs: {
     gap: 'gap-0.5',
     zh: 'text-xs font-semibold leading-tight',
-    pinyin: 'text-[10px] font-normal leading-tight tracking-[0.02em]',
+    pinyin: 'text-[11px] font-normal leading-tight tracking-[0.02em]',
     en: 'text-[10px] leading-tight',
   },
   sm: {
@@ -78,7 +78,7 @@ const TONE_CLASSES: Record<
 > = {
   light: {
     zh: 'text-[#F1E5CC]',
-    pinyin: 'text-[#E5C17B]/88',
+    pinyin: 'text-[#E5C17B]',
     en: 'text-[#F1E5CC]/78',
   },
   dark: {

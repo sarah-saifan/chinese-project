@@ -2,12 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Play, RotateCcw, Square, Volume2 } from 'lucide-react';
 import { LessonWorldConfig } from '../../data/lessonWorlds';
 import { playChime, speakMandarin, speakSequence, stopSpeech } from '../../utils/audio';
+import { AnnotatedProse } from '../AnnotatedProse';
 import { ChineseText } from '../ChineseText';
+import { SourceBadge } from '../SourceBadge';
+import { PracticeMistake } from '../../data/adventureState';
+import { TextbookTextsReader } from './TextbookArchiveSection';
 
 interface DialoguePavilionProps {
   lesson: LessonWorldConfig;
   muted: boolean;
   onZoneComplete?: () => void;
+  onMistake?: (mistake: Omit<PracticeMistake, 'id' | 'createdAt' | 'reviewed'>) => void;
   onGoGrammar: () => void;
 }
 
@@ -15,10 +20,11 @@ export const DialoguePavilion: React.FC<DialoguePavilionProps> = ({
   lesson,
   muted,
   onZoneComplete,
+  onMistake,
   onGoGrammar,
 }) => {
   const isLesson6 = lesson.id === 'lesson-6';
-  const [mode, setMode] = useState<'listen' | 'practice'>('listen');
+  const [mode, setMode] = useState<'textbook' | 'listen' | 'practice'>('textbook');
   const [activeLineIdx, setActiveLineIdx] = useState<number | null>(null);
   const cancelSeqRef = useRef<(() => void) | null>(null);
 
@@ -114,7 +120,24 @@ export const DialoguePavilion: React.FC<DialoguePavilionProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1 border border-[#D5A34A]/35 bg-[#10201E]/80 p-1">
+          <div className="flex flex-wrap items-center gap-1 border border-[#D5A34A]/35 bg-[#10201E]/80 p-1">
+            <button
+              type="button"
+              onClick={() => {
+                if (cancelSeqRef.current) cancelSeqRef.current();
+                stopSpeech();
+                setActiveLineIdx(null);
+                setMode('textbook');
+                playChime('select', muted);
+              }}
+              className={`px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
+                mode === 'textbook'
+                  ? 'bg-[#182D2B] text-[#E5C17B] border border-[#E5C17B]/50'
+                  : 'text-[#F1E5CC]/75 hover:text-[#F1E5CC]'
+              }`}
+            >
+              Original Textbook (Texts 1–3)
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -127,7 +150,7 @@ export const DialoguePavilion: React.FC<DialoguePavilionProps> = ({
                   : 'text-[#F1E5CC]/75 hover:text-[#F1E5CC]'
               }`}
             >
-              Listen &amp; Read
+              Story Adaptation · Listen
             </button>
             <button
               type="button"
@@ -169,7 +192,28 @@ export const DialoguePavilion: React.FC<DialoguePavilionProps> = ({
         </div>
       </div>
 
-      {/* Two Illustrated Characters Stage */}
+      {/* ORIGINAL TEXTBOOK DIALOGUES (Texts 1–3) */}
+      {mode === 'textbook' && (
+        <TextbookTextsReader
+          lessonId={lesson.id}
+          muted={muted}
+          onZoneComplete={onZoneComplete}
+          onMistake={onMistake}
+        />
+      )}
+
+      {/* Story Adaptation Badge & Two Illustrated Characters Stage */}
+      {mode !== 'textbook' && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <SourceBadge
+            kind="additional"
+            tone="light"
+            label="Additional Learning Support · Story Adaptation Scene"
+          />
+        </div>
+      )}
+
+      {mode !== 'textbook' && (
       <div className="grid grid-cols-2 gap-4 sm:gap-6">
         {[charA, charB].map((ch) => {
           const isSpeaking = activeSpeakerKey === ch.key;
@@ -210,6 +254,7 @@ export const DialoguePavilion: React.FC<DialoguePavilionProps> = ({
           );
         })}
       </div>
+      )}
 
       {/* LISTEN & READ SCRIPT BUBBLES */}
       {mode === 'listen' && (
@@ -414,7 +459,7 @@ export const DialoguePavilion: React.FC<DialoguePavilionProps> = ({
                 >
                   {chosenReply.correct ? 'Well spoken —' : 'Language note —'}
                 </span>
-                {chosenReply.feedback}
+                <AnnotatedProse text={chosenReply.feedback} tone="dark" />
               </p>
 
               <div className="flex flex-col justify-between gap-4 border border-[#D5A34A]/45 bg-[#29231F]/5 p-5 md:flex-row md:items-center">
@@ -454,7 +499,7 @@ export const DialoguePavilion: React.FC<DialoguePavilionProps> = ({
       )}
 
       {/* Next destination CTA */}
-      {mode === 'listen' && (
+      {(mode === 'listen' || mode === 'textbook') && (
         <div className="flex justify-end pt-2">
           <button
             type="button"

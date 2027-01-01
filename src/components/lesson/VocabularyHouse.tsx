@@ -2,8 +2,11 @@ import React from 'react';
 import { ArrowRight, Check, Volume2 } from 'lucide-react';
 import { LessonWorldConfig } from '../../data/lessonWorlds';
 import { playChime, speakMandarin } from '../../utils/audio';
+import { AnnotatedProse } from '../AnnotatedProse';
 import { ChineseText } from '../ChineseText';
+import { SourceBadge } from '../SourceBadge';
 import { VocabIllustration } from '../VocabIllustration';
+import { TextbookVocabSection } from './TextbookArchiveSection';
 
 interface VocabularyHouseProps {
   lesson: LessonWorldConfig;
@@ -30,9 +33,16 @@ export const VocabularyHouse: React.FC<VocabularyHouseProps> = ({
       {/* Header Ribbon */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#D5A34A]/30 pb-6 md:flex-row md:items-end">
         <div>
-          <p className="text-xs font-medium tracking-[0.2em] text-[#E5C17B] uppercase">
-            {lesson.numberLabel} · Illustrated Lexicon
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-medium tracking-[0.2em] text-[#E5C17B] uppercase">
+              {lesson.numberLabel} · Illustrated Lexicon
+            </p>
+            <SourceBadge
+              kind="additional"
+              tone="light"
+              label="Story Adaptation · Illustrated Core Lexicon"
+            />
+          </div>
           <div className="mt-2">
             <ChineseText
               as="h2"
@@ -125,7 +135,12 @@ export const VocabularyHouse: React.FC<VocabularyHouseProps> = ({
 
                 {item.note && (
                   <p className="mt-2.5 text-xs leading-relaxed text-[#8F5B1F]">
-                    {item.note}
+                    <AnnotatedProse
+                      text={item.note}
+                      tone="dark"
+                      zhClassName="text-[#8F5B1F]"
+                      pinyinClassName="text-[#8F2028]"
+                    />
                   </p>
                 )}
 
@@ -151,6 +166,15 @@ export const VocabularyHouse: React.FC<VocabularyHouseProps> = ({
           );
         })}
       </div>
+
+      {/* Original Textbook Vocabulary, Objectives & Warm-up */}
+      <TextbookVocabSection
+        lessonId={lesson.id}
+        muted={muted}
+        existingHanzi={new Set(lesson.vocabulary.map((v) => v.hanzi))}
+        masteredVocab={masteredVocab}
+        onToggleMastered={onToggleMastered}
+      />
 
       {/* Continue to Dialogue Pavilion */}
       <div className="flex justify-end pt-2">

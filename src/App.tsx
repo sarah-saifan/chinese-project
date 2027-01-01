@@ -7,6 +7,7 @@ import { TopBar } from './components/TopBar';
 import { AdventureGate } from './components/destinations/AdventureGate';
 import { AcademyTab, ChineseAcademy } from './components/destinations/ChineseAcademy';
 import { LanternSquare } from './components/destinations/LanternSquare';
+import { TrainingWorld } from './components/destinations/TrainingWorld';
 import {
   AdventureState,
   AudioSettings,
@@ -44,7 +45,7 @@ function loadCityState(): SavedCityState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<SavedCityState>;
-    const validIds: MainDestinationId[] = ['academy', 'lantern-square', 'adventure-gate'];
+    const validIds: MainDestinationId[] = ['academy', 'lantern-square', 'training-world', 'adventure-gate'];
     const visited = Array.isArray(parsed.visitedDestinations)
       ? parsed.visitedDestinations.filter((id): id is MainDestinationId =>
           validIds.includes(id as MainDestinationId)
@@ -64,6 +65,7 @@ export default function App() {
   const [state, setState] = useState<SavedCityState>(loadCityState);
   const [adventure, setAdventure] = useState<AdventureState>(loadAdventureState);
   const [academyTab, setAcademyTab] = useState<AcademyTab>('lessons');
+  const [academyNavNonce, setAcademyNavNonce] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [totalStars, setTotalStars] = useState<number>(() => computeTotalPracticeStars());
   const [transitionTarget, setTransitionTarget] = useState<CityDestination | null>(null);
@@ -190,13 +192,17 @@ export default function App() {
 
   const handleOpenProgress = () => {
     setAcademyTab('journey');
+    setAcademyNavNonce((n) => n + 1);
     if (route !== 'academy') {
       navigateWithTransition('academy');
     }
   };
 
   const activeDestination: MainDestinationId | null =
-    route === 'academy' || route === 'lantern-square' || route === 'adventure-gate'
+    route === 'academy' ||
+    route === 'lantern-square' ||
+    route === 'training-world' ||
+    route === 'adventure-gate'
       ? route
       : null;
 
@@ -204,7 +210,7 @@ export default function App() {
   const unresolvedMistakes = adventure.mistakes.filter((m) => !m.reviewed).length;
 
   return (
-    <div className="relative min-h-screen w-full bg-[#10201E] text-[#F1E5CC]">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#10201E] text-[#F1E5CC]">
       {/* Main Entrance Screen */}
       {route === 'entrance' ? (
         <EntranceGate
@@ -223,7 +229,10 @@ export default function App() {
             onGoEntrance={() => navigateWithTransition('entrance')}
             onGoMap={() => navigateWithTransition('map')}
             onOpenDestination={(id) => {
-              if (id === 'academy') setAcademyTab('lessons');
+              if (id === 'academy') {
+                setAcademyTab('lessons');
+                setAcademyNavNonce((n) => n + 1);
+              }
               navigateWithTransition(id);
             }}
             onOpenProgress={handleOpenProgress}
@@ -234,7 +243,10 @@ export default function App() {
           {route === 'map' && (
             <CityMap
               onSelectDestination={(id) => {
-                if (id === 'academy') setAcademyTab('lessons');
+                if (id === 'academy') {
+                  setAcademyTab('lessons');
+                  setAcademyNavNonce((n) => n + 1);
+                }
                 navigateWithTransition(id);
               }}
               visitedDestinations={state.visitedDestinations}
@@ -246,6 +258,7 @@ export default function App() {
               muted={effectiveMuted}
               adventure={adventure}
               initialTab={academyTab}
+              navigationNonce={academyNavNonce}
               onReturnToCity={() => navigateWithTransition('map')}
               onNavigateDestination={(id) => navigateWithTransition(id)}
               onZoneComplete={handleZoneComplete}
@@ -265,6 +278,13 @@ export default function App() {
               onNavigateDestination={(id) => navigateWithTransition(id)}
               onMistake={handleRecordMistake}
               onScoreSaved={() => setTotalStars(computeTotalPracticeStars())}
+            />
+          )}
+
+          {route === 'training-world' && (
+            <TrainingWorld
+              muted={effectiveMuted}
+              onReturnToCity={() => navigateWithTransition('map')}
             />
           )}
 

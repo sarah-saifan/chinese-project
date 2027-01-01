@@ -7,6 +7,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Volume2,
+  X,
 } from 'lucide-react';
 import { VocabItem } from '../../data/curriculum';
 import { LessonId, PracticeMistake } from '../../data/adventureState';
@@ -72,7 +73,7 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
   );
 
   const [mode, setMode] = useState<MemoryMode>('challenge');
-  const [studyShowGuide, setStudyShowGuide] = useState(false);
+  const [studyShowGuide, setStudyShowGuide] = useState(true);
 
   const remainingPoolRef = useRef<VocabItem[]>([]);
   const seenWordIdsRef = useRef<Set<string>>(new Set());
@@ -103,6 +104,10 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
   const [moves, setMoves] = useState(0);
   const [busy, setBusy] = useState(false);
   const [lastMatchedItem, setLastMatchedItem] = useState<VocabItem | null>(null);
+  const [mismatchFeedback, setMismatchFeedback] = useState<{
+    first: MemoryTile;
+    second: MemoryTile;
+  } | null>(null);
 
   // Synchronous guards & timer refs to survive rapid clicks, restarts, and unmounts
   const busyRef = useRef(false);
@@ -164,7 +169,8 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
       setMoves(0);
       setBusy(false);
       setLastMatchedItem(null);
-      setStudyShowGuide(false);
+      setMismatchFeedback(null);
+      setStudyShowGuide(true);
     },
     [clearAllTimers, eligibleItems]
   );
@@ -266,7 +272,7 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
       correctOptionId: targetItem.id,
       explanation:
         targetItem.note ||
-        `${targetItem.hanzi} (${targetItem.pinyin}) means "${targetItem.english}". Example: ${targetItem.exampleZh} — ${targetItem.exampleEn}`,
+        `${targetItem.hanzi} (${targetItem.pinyin}) means "${targetItem.english}". Example: ${targetItem.exampleZh} (${targetItem.examplePinyin}) — ${targetItem.exampleEn}`,
       audioZh: targetItem.hanzi.split('/')[0].trim(),
     });
   };
@@ -291,6 +297,10 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
       setHintTileUid(null);
     }
 
+    if (flippedUidsRef.current.length === 0) {
+      setMismatchFeedback(null);
+    }
+
     const nextFlipped = [...flippedUidsRef.current, tile.uid];
     flippedUidsRef.current = nextFlipped;
     setFlippedUids(nextFlipped);
@@ -305,6 +315,7 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
         flippedUidsRef.current = [];
         setFlippedUids([]);
         setMatchedPairIds(nextMatched);
+        setMismatchFeedback(null);
         setLastMatchedItem(tile.item);
         setHintClueItem((prev) => (prev?.id === tile.pairId ? null : prev));
         playChime('correct', muted);
@@ -328,6 +339,7 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
         setBusy(true);
         playChime('wrong', muted);
         if (first) {
+          setMismatchFeedback({ first, second: tile });
           recordMismatchMistake(first, tile);
         }
         if (mismatchTimerRef.current !== null) {
@@ -587,7 +599,7 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
                   onClick={() => handleFlip(tile)}
                   disabled={isMatched || busy || isOpen}
                   aria-label={tileAriaLabel}
-                  className="flip-card group h-[142px] w-full text-center focus-visible:outline-[#E5C17B] disabled:cursor-default"
+                  className="flip-card group h-[154px] w-full text-center focus-visible:outline-[#E5C17B] disabled:cursor-default"
                 >
                   <div className={`flip-card-inner ${isOpen ? 'flip-card-flipped' : ''}`}>
                     {/* Front (Face-Down Carved Lacquer Back) */}
@@ -609,13 +621,13 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
                         tone="light"
                         align="center"
                         zhClassName="text-3xl text-[#E5C17B]/90 leading-none"
-                        pinyinClassName="text-[10px] text-[#E5C17B]/65 mt-1"
+                        pinyinClassName="text-[10px] text-[#E5C17B] mt-1"
                       />
                     </div>
 
                     {/* Back (Face-Up Revealed Silk Tile) */}
                     <div
-                      className={`flip-face flip-back absolute inset-0 flex flex-col items-center justify-center border-2 p-3 ${
+                      className={`flip-face flip-back absolute inset-0 flex flex-col items-center justify-center border-2 p-2.5 ${
                         isMatched
                           ? 'border-[#E5C17B] bg-[#182D2B] shadow-[0_0_16px_rgba(213,163,74,0.3)]'
                           : 'border-[#D5A34A] bg-[#F1E5CC] shadow-xl'
@@ -632,7 +644,8 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
                           <ChineseText
                             zh={tile.item.hanzi}
                             pinyin={tile.item.pinyin}
-                            size="md"
+                            en={isMatched ? tile.item.english : undefined}
+                            size={isMatched ? 'sm' : 'md'}
                             tone={isMatched ? 'light' : 'dark'}
                             align="center"
                           />
@@ -643,19 +656,28 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
                           )}
                         </div>
                       ) : (
-                        <div className="flex flex-col items-center gap-1.5">
+                        <div className="flex flex-col items-center gap-1">
                           <VocabIllustration id={tile.item.id} accent={accent} />
-                          <span
-                            className={`text-xs font-semibold leading-tight ${
-                              isMatched ? 'text-[#E5C17B]' : 'text-[#29231F]'
-                            }`}
-                          >
-                            {tile.item.english}
-                          </span>
-                          {mode === 'study' && !isMatched && (
-                            <span className="text-[10px] text-[#29231F]/60">
-                              {tile.item.partOfSpeech}
-                            </span>
+                          {isMatched ? (
+                            <ChineseText
+                              zh={tile.item.hanzi}
+                              pinyin={tile.item.pinyin}
+                              en={tile.item.english}
+                              size="xs"
+                              tone="light"
+                              align="center"
+                            />
+                          ) : (
+                            <>
+                              <span className="text-xs font-semibold leading-tight text-[#29231F]">
+                                {tile.item.english}
+                              </span>
+                              {mode === 'study' && (
+                                <span className="text-[10px] text-[#29231F]/60">
+                                  {tile.item.partOfSpeech}
+                                </span>
+                              )}
+                            </>
                           )}
                         </div>
                       )}
@@ -666,18 +688,22 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
             })}
           </div>
 
-          {/* Study Mode Live Tile Context OR Post-Match Reinforcement */}
+          {/* Study Mode Live Tile Context OR Mismatch / Post-Match Reinforcement */}
           {mode === 'study' && activeSingleTile && (
             <div className="flex flex-wrap items-center justify-between gap-3 border border-[#D5A34A]/35 bg-[#10201E]/85 px-4 py-3 text-xs text-[#F1E5CC]/90">
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 <p className="text-[10px] font-semibold tracking-[0.14em] text-[#E5C17B] uppercase">
                   Study Context · {activeSingleTile.item.partOfSpeech}
                 </p>
                 {activeSingleTile.kind === 'zh' ? (
-                  <p>
-                    Example sentence: {activeSingleTile.item.exampleZh} (
-                    {activeSingleTile.item.examplePinyin})
-                  </p>
+                  <ChineseText
+                    zh={activeSingleTile.item.exampleZh}
+                    pinyin={activeSingleTile.item.examplePinyin}
+                    en={activeSingleTile.item.exampleEn}
+                    size="xs"
+                    tone="light"
+                    align="left"
+                  />
                 ) : (
                   <p>{buildNonSpoilingClue(activeSingleTile.item)}</p>
                 )}
@@ -695,9 +721,48 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
             </div>
           )}
 
+          {mismatchFeedback && (
+            <div
+              aria-live="polite"
+              className="flex flex-wrap items-center justify-between gap-3 border border-[#E14B4B]/55 bg-[#561419]/75 px-4 py-3 text-xs text-[#FDE8E8]"
+            >
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1 border border-[#FCA5A5]/45 bg-[#8F2028] px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#F1E5CC] uppercase">
+                  <X className="h-3 w-3" aria-hidden="true" />
+                  <span>Not a Match</span>
+                </span>
+                {[mismatchFeedback.first, mismatchFeedback.second].map((tile) =>
+                  tile.kind === 'zh' ? (
+                    <ChineseText
+                      key={tile.uid}
+                      zh={tile.item.hanzi}
+                      pinyin={tile.item.pinyin}
+                      en={mode === 'study' ? tile.item.english : undefined}
+                      size="xs"
+                      tone="light"
+                      align="left"
+                    />
+                  ) : (
+                    <span
+                      key={tile.uid}
+                      className="border border-[#D5A34A]/35 bg-[#10201E]/65 px-2.5 py-1 text-xs font-medium text-[#F1E5CC]"
+                    >
+                      “{tile.item.english}”
+                    </span>
+                  )
+                )}
+              </div>
+              {mode === 'challenge' && (
+                <span className="text-[11px] text-[#E5C17B]">
+                  Saved to Mistake Scroll
+                </span>
+              )}
+            </div>
+          )}
+
           {lastMatchedItem && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5A34A]/25 pt-4 text-xs text-[#F1E5CC]/88">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3.5">
                 <span className="border border-[#D5A34A]/45 bg-[#182D2B] px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#E5C17B] uppercase">
                   Pair Matched
                 </span>
@@ -705,10 +770,22 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
                   zh={lastMatchedItem.hanzi}
                   pinyin={lastMatchedItem.pinyin}
                   en={lastMatchedItem.english}
-                  size="xs"
+                  size="sm"
                   tone="light"
                   align="left"
                 />
+                {lastMatchedItem.exampleZh && (
+                  <div className="border-l border-[#D5A34A]/30 pl-3">
+                    <ChineseText
+                      zh={lastMatchedItem.exampleZh}
+                      pinyin={lastMatchedItem.examplePinyin}
+                      en={lastMatchedItem.exampleEn}
+                      size="xs"
+                      tone="light"
+                      align="left"
+                    />
+                  </div>
+                )}
               </div>
               <button
                 type="button"
@@ -724,7 +801,7 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
           )}
         </>
       ) : (
-        <div className="silk-surface flex flex-col items-center space-y-4 py-10 text-center">
+        <div className="silk-surface flex flex-col items-center space-y-5 px-6 py-10 text-center">
           <div className="animate-seal-stamp flex h-16 w-16 items-center justify-center border-2 border-[#8F2028] bg-[#8F2028] text-[#F1E5CC]">
             <ChineseText
               zh="妙"
@@ -733,7 +810,7 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
               tone="light"
               align="center"
               zhClassName="text-2xl leading-none"
-              pinyinClassName="text-[9px] text-[#E5C17B]"
+              pinyinClassName="text-[10px] text-[#E5C17B]"
             />
           </div>
           {mode === 'challenge' && <StarRow stars={stars} size="lg" />}
@@ -755,6 +832,42 @@ export const MemoryChallengeGame: React.FC<MemoryChallengeGameProps> = ({
               ? ` · ${unseenRemaining} new word${unseenRemaining === 1 ? '' : 's'} queued next`
               : ' · Full lesson deck covered!'}
           </p>
+
+          {/* Final Round Vocabulary Review */}
+          <div className="w-full max-w-3xl space-y-3 border-t border-[#29231F]/12 pt-5 text-left">
+            <p className="text-center text-xs font-semibold tracking-[0.14em] text-[#8F2028] uppercase">
+              Vocabulary Reviewed ({pairs.length} Pairs)
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {pairs.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center gap-3 border border-[#D5A34A]/45 bg-white/80 p-3"
+                >
+                  <VocabIllustration id={item.id} accent={accent} />
+                  <div className="min-w-0 flex-1">
+                    <ChineseText
+                      zh={item.hanzi}
+                      pinyin={item.pinyin}
+                      en={item.english}
+                      size="xs"
+                      tone="dark"
+                      align="left"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => speakMandarin(item.hanzi.split('/')[0].trim(), muted)}
+                    aria-label={`Hear ${item.hanzi}`}
+                    className="shrink-0 border border-[#8F2028]/30 p-1.5 text-[#8F2028] hover:bg-[#8F2028] hover:text-[#F1E5CC]"
+                  >
+                    <Volume2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center justify-center gap-3">
             {mode === 'study' && (
               <button

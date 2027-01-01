@@ -16,6 +16,7 @@ import { GameKind, LESSON_NARRATIVES } from '../../data/games';
 import { LessonWorldConfig, LessonZoneId } from '../../data/lessonWorlds';
 import { playChime, speakMandarin, stopSpeech } from '../../utils/audio';
 import { AtmosphereOverlay } from '../AtmosphereOverlay';
+import { AnnotatedProse } from '../AnnotatedProse';
 import { ChineseText } from '../ChineseText';
 import { LocationBreadcrumb } from '../LocationBreadcrumb';
 import { Lesson6World3D } from '../adventure3d/Lesson6World3D';
@@ -261,13 +262,23 @@ export const LessonWorld: React.FC<LessonWorldProps> = ({
           currentZh="书院"
           currentPinyin="Shūyuàn"
           currentEn="Chinese Academy"
+          onCurrentClick={onBackToAcademy}
+          midLocation={
+            activeZoneMeta
+              ? {
+                  zh: lesson.numberZh,
+                  pinyin: lesson.numberPinyin,
+                  en: lesson.numberLabel,
+                  onClick: () => enterZone('intro'),
+                }
+              : undefined
+          }
           subLocation={
             activeZoneMeta
               ? {
                   zh: activeZoneMeta.hanzi,
                   pinyin: activeZoneMeta.pinyin,
                   en: activeZoneMeta.english,
-                  onBack: () => enterZone('intro'),
                 }
               : {
                   zh: lesson.numberZh,
@@ -607,7 +618,7 @@ export const LessonWorld: React.FC<LessonWorldProps> = ({
 
             {hoveredMeta && (
               <p className="hidden text-right text-xs tracking-wide text-[#E5C17B] drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] lg:block">
-                {hoveredMeta.tagline}
+                <AnnotatedProse text={hoveredMeta.tagline} tone="light" />
               </p>
             )}
 
@@ -671,6 +682,7 @@ export const LessonWorld: React.FC<LessonWorldProps> = ({
               lesson={lesson}
               muted={muted}
               onZoneComplete={() => onZoneComplete?.(`${lesson.id}:dialogue`)}
+              onMistake={onMistake}
               onGoGrammar={() => enterZone('grammar')}
             />
           )}

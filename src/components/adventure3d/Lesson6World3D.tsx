@@ -21,18 +21,18 @@ import {
 } from 'lucide-react';
 import { LESSON_WORLDS, LessonZoneId } from '../../data/lessonWorlds';
 import {
-  INITIAL_L6_STORY_STATE,
   L6SceneId,
   L6StoryState,
   TRAVELER_AVATAR,
   addDiscoveredVocab,
   addInventoryItem,
+  createFreshL6StoryState,
   deriveL6QuestSteps,
   getActiveObjective,
   loadL6StoryState,
   saveL6StoryState,
 } from '../../data/storyState';
-import { playChime, playFootstep, playGameSfx, speakMandarin } from '../../utils/audio';
+import { playChime, playFootstep, playGameSfx, speakMandarin, stopSpeech } from '../../utils/audio';
 import { ChineseText } from '../ChineseText';
 import { VocabIllustration } from '../VocabIllustration';
 import { AdventureJournalDrawer } from '../adventure/AdventureJournalDrawer';
@@ -125,6 +125,7 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
   const [signPicked, setSignPicked] = useState<string[]>([]);
   const [signFeedback, setSignFeedback] = useState<string | null>(null);
   const [pickupBanner, setPickupBanner] = useState<PickupBannerState | null>(null);
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
 
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const storyRef = useRef(story);
@@ -132,6 +133,7 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
   const activeSceneRef = useRef<'street' | 'supermarket'>(activeScene);
   const uiBlockedRef = useRef(false);
   const bannerTimerRef = useRef<number | null>(null);
+  const transientTimersRef = useRef<number[]>([]);
 
   // Mutable 3D simulation state kept outside React renders
   const simRef = useRef({
@@ -162,8 +164,35 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
   const [mrLin] = LESSON_WORLDS['lesson-5'].characters;
 
   const uiBlocked = Boolean(
-    dialogue || showBag || showJournal || showListSlip || showNoticeModal || showSignPuzzle || sceneFade
+    dialogue ||
+      showBag ||
+      showJournal ||
+      showListSlip ||
+      showNoticeModal ||
+      showSignPuzzle ||
+      showCompletionModal ||
+      sceneFade
   );
+
+  const scheduleTimer = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      transientTimersRef.current = transientTimersRef.current.filter((t) => t !== id);
+      fn();
+    }, ms);
+    transientTimersRef.current.push(id);
+    return id;
+  }, []);
+
+  const clearAllTransientTimers = useCallback(() => {
+    if (bannerTimerRef.current) {
+      window.clearTimeout(bannerTimerRef.current);
+      bannerTimerRef.current = null;
+    }
+    for (const id of transientTimersRef.current) {
+      window.clearTimeout(id);
+    }
+    transientTimersRef.current = [];
+  }, []);
 
   useEffect(() => {
     storyRef.current = story;
@@ -188,9 +217,10 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
 
   useEffect(() => {
     return () => {
-      if (bannerTimerRef.current) window.clearTimeout(bannerTimerRef.current);
+      clearAllTransientTimers();
+      stopSpeech();
     };
-  }, []);
+  }, [clearAllTransientTimers]);
 
   const showFloatingBanner = useCallback((banner: PickupBannerState, durationMs = 3600) => {
     setPickupBanner(banner);
@@ -213,7 +243,9 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
       const k = e.key.toLowerCase();
 
       if (k === 'escape') {
-        if (showListSlip) {
+        if (showCompletionModal) {
+          setShowCompletionModal(false);
+        } else if (showListSlip) {
           setShowListSlip(false);
         } else if (showNoticeModal) {
           setShowNoticeModal(false);
@@ -229,7 +261,14 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
         return;
       }
 
-      if (k === 'b' && !dialogue && !showNoticeModal && !showSignPuzzle && !showListSlip) {
+      if (
+        k === 'b' &&
+        !dialogue &&
+        !showNoticeModal &&
+        !showSignPuzzle &&
+        !showListSlip &&
+        !showCompletionModal
+      ) {
         e.preventDefault();
         playGameSfx('ui', mutedRef.current);
         setShowJournal(false);
@@ -237,7 +276,14 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
         return;
       }
 
-      if (k === 'j' && !dialogue && !showNoticeModal && !showSignPuzzle && !showListSlip) {
+      if (
+        k === 'j' &&
+        !dialogue &&
+        !showNoticeModal &&
+        !showSignPuzzle &&
+        !showListSlip &&
+        !showCompletionModal
+      ) {
         e.preventDefault();
         playGameSfx('ui', mutedRef.current);
         setShowBag(false);
@@ -246,7 +292,16 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
     };
     window.addEventListener('keydown', onShortcut);
     return () => window.removeEventListener('keydown', onShortcut);
-  }, [dialogue, fallback2D, showBag, showJournal, showListSlip, showNoticeModal, showSignPuzzle]);
+  }, [
+    dialogue,
+    fallback2D,
+    showBag,
+    showCompletionModal,
+    showJournal,
+    showListSlip,
+    showNoticeModal,
+    showSignPuzzle,
+  ]);
 
   /* ------------------------- Scene Transition Logic ------------------------ */
 
@@ -257,7 +312,7 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
     setSceneFade(true);
     playGameSfx('door', mutedRef.current);
 
-    window.setTimeout(() => {
+    scheduleTimer(() => {
       activeSceneRef.current = nextScene;
       setActiveScene(nextScene);
 
@@ -292,9 +347,9 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
           : [...prev.discoveredLocations, nextScene],
       }));
 
-      window.setTimeout(() => setSceneFade(false), 180);
+      scheduleTimer(() => setSceneFade(false), 180);
     }, 240);
-  }, []);
+  }, [scheduleTimer]);
 
   /* -------------------------- Entity Interactions -------------------------- */
 
@@ -729,19 +784,8 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
               noteEn: 'Warm dinner shared with Li Min and Auntie Chen.',
               accent: 'crimson',
             }, 4600);
-            setDialogue({
-              speakerNameZh: liMin.zh,
-              speakerNamePinyin: liMin.pinyin,
-              speakerNameEn: liMin.en,
-              speakerPortrait: liMin.portraitUrl,
-              sourceTag: 'textbook',
-              textbookZh: '我们去那边吃晚饭吧。',
-              textbookPinyin: 'Wǒmen qù nàbiān chī wǎnfàn ba.',
-              narrationEn:
-                'Chapter complete! Keep exploring the 3D town, open your Travel Journal, or revisit the Academy study pavilions anytime.',
-              continueLabel: 'Stay on the Street',
-              onContinue: () => setDialogue(null),
-            });
+            setDialogue(null);
+            setShowCompletionModal(true);
           },
         },
       ],
@@ -1558,18 +1602,31 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
         storyLog: logEntry(prev, 'Restored Auntie Chen’s wooden shop signboard cleanly!'),
       }));
       setSignFeedback('Signboard restored cleanly! Auntie Chen smiles warmly from behind the counter.');
-      window.setTimeout(() => setShowSignPuzzle(false), 1100);
+      scheduleTimer(() => setShowSignPuzzle(false), 1100);
     } else {
       playChime('wrong', muted);
       setSignFeedback('Hint: Subject, then Go to Place, then Action.');
     }
   };
 
-  const handleResetStory = () => {
-    setStory(INITIAL_L6_STORY_STATE);
-    setActiveScene('street');
+  const handleResetStory = useCallback(() => {
+    clearAllTransientTimers();
+    stopSpeech();
+
+    const fresh = createFreshL6StoryState();
+    storyRef.current = fresh;
+    saveL6StoryState(fresh);
+    setStory(fresh);
+
     activeSceneRef.current = 'street';
+    setActiveScene('street');
     sceneSwitchRef.current('street');
+
+    keysRef.current.clear();
+    dpadRef.current = { up: false, down: false, left: false, right: false };
+    nearIdRef.current = null;
+    setNearEntity(null);
+
     simRef.current.x = -2.2;
     simRef.current.z = 1.6;
     simRef.current.vx = 0;
@@ -1579,14 +1636,24 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
     simRef.current.camPitch = 0.30;
     simRef.current.camDist = 6.4;
     simRef.current.snapCamera = true;
+    simRef.current.lastStepMs = 0;
+    simRef.current.dragging = false;
+    simRef.current.dragMoved = 0;
+
     setDialogue(null);
     setShowBag(false);
     setShowJournal(false);
     setShowListSlip(false);
     setShowNoticeModal(false);
     setShowSignPuzzle(false);
-    playGameSfx('ui', muted);
-  };
+    setShowCompletionModal(false);
+    setSignPicked([]);
+    setSignFeedback(null);
+    setPickupBanner(null);
+    setSceneFade(false);
+
+    playGameSfx('ui', mutedRef.current);
+  }, [clearAllTransientTimers]);
 
   const setDpad = (dir: 'up' | 'down' | 'left' | 'right', active: boolean) => {
     dpadRef.current[dir] = active;
@@ -1777,6 +1844,19 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
           <Layers className="h-3 w-3" />
           <span className="hidden sm:inline">2.5D</span>
         </button>
+
+        {story.flags.completedDinner && (
+          <button
+            type="button"
+            onClick={() => setShowCompletionModal(true)}
+            title="Play Again / View Chapter Summary"
+            aria-label="Replay Experience"
+            className="flex h-[30px] items-center gap-1 px-2 text-[10px] font-semibold text-[#E5C17B] transition-colors hover:bg-[#8F2028] hover:text-[#F1E5CC]"
+          >
+            <RotateCcw className="h-3 w-3" />
+            <span className="hidden sm:inline">Replay</span>
+          </button>
+        )}
 
         <button
           type="button"
@@ -2495,6 +2575,136 @@ export const Lesson6World3D: React.FC<Lesson6World3DProps> = ({
             >
               Hang Signboard
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Chapter Complete End Screen Modal with Play Again & Hub Return */}
+      {showCompletionModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071110]/84 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="3D Chapter Complete"
+        >
+          <div className="animate-pop-discover relative w-full max-w-lg border-2 border-[#E5C17B] bg-[#10201E] p-6 text-[#F1E5CC] shadow-[0_28px_70px_rgba(0,0,0,0.85)] sm:p-8">
+            <button
+              type="button"
+              onClick={() => setShowCompletionModal(false)}
+              aria-label="Keep exploring street"
+              className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center border border-[#D5A34A]/40 text-[#E5C17B] hover:bg-[#8F2028] hover:text-[#F1E5CC]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="flex flex-col items-center text-center space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="h-16 w-16 overflow-hidden rounded-full border-2 border-[#E5C17B] bg-[#182D2B] shadow-lg">
+                  <img
+                    src={liMin.portraitUrl}
+                    alt={liMin.en}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <div className="h-16 w-16 overflow-hidden rounded-full border-2 border-[#D5A34A] bg-[#182D2B] shadow-lg">
+                  <img
+                    src={chenAyi.portraitUrl}
+                    alt={chenAyi.en}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+
+              <ChineseText
+                zh="华灯夜市 · 完成"
+                pinyin="Huádēng yèshì · wánchéng"
+                en="Chapter Complete · The Lost Shopping List"
+                size="lg"
+                tone="light"
+                align="center"
+                zhClassName="text-2xl font-bold text-[#E5C17B]"
+                pinyinClassName="text-xs text-[#E5C17B]/85 mt-1"
+                enClassName="text-xs font-semibold tracking-[0.12em] text-[#F1E5CC] uppercase mt-1"
+              />
+
+              <div className="flex w-full items-center justify-between gap-3 border-l-2 border-[#D5A34A] bg-[#182D2B]/75 px-4 py-3 text-left">
+                <ChineseText
+                  zh="我们去那边吃晚饭吧。"
+                  pinyin="Wǒmen qù nàbiān chī wǎnfàn ba."
+                  en="Let’s go over there for dinner."
+                  size="sm"
+                  tone="light"
+                  align="left"
+                />
+                <button
+                  type="button"
+                  onClick={() => speakMandarin('我们去那边吃晚饭吧。', muted)}
+                  aria-label="Play closing line"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center border border-[#D5A34A]/50 text-[#E5C17B] hover:bg-[#8F2028] hover:text-[#F1E5CC]"
+                >
+                  <Volume2 className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Session Summary */}
+              <div className="grid w-full grid-cols-3 gap-2.5 text-center">
+                <div className="border border-[#D5A34A]/35 bg-[#0C1817]/75 p-3">
+                  <p className="font-display text-lg font-bold text-[#E5C17B] tabular-nums">
+                    {questSteps.filter((s) => s.status === 'completed').length} / {questSteps.length}
+                  </p>
+                  <p className="text-[10px] text-[#F1E5CC]/72 uppercase tracking-wider">Tasks</p>
+                </div>
+                <div className="border border-[#D5A34A]/35 bg-[#0C1817]/75 p-3">
+                  <p className="font-display text-lg font-bold text-[#E5C17B] tabular-nums">
+                    {story.inventory.length}
+                  </p>
+                  <p className="text-[10px] text-[#F1E5CC]/72 uppercase tracking-wider">Items</p>
+                </div>
+                <div className="border border-[#D5A34A]/35 bg-[#0C1817]/75 p-3">
+                  <p className="font-display text-lg font-bold text-[#E5C17B] tabular-nums">
+                    {story.discoveredVocab.length}
+                  </p>
+                  <p className="text-[10px] text-[#F1E5CC]/72 uppercase tracking-wider">Words</p>
+                </div>
+              </div>
+
+              <p className="text-[11px] leading-relaxed text-[#F1E5CC]/72">
+                Replaying restarts only this 3D chapter. Your overall Lesson 6 progress, saved stars, completed mini-games, and achievements stay preserved.
+              </p>
+
+              {/* Actions */}
+              <div className="flex w-full flex-col gap-2.5 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={handleResetStory}
+                  className="inline-flex flex-1 items-center justify-center gap-2 border border-[#E5C17B] bg-[#8F2028] px-5 py-3 text-xs font-semibold tracking-[0.12em] text-[#F1E5CC] uppercase transition-colors hover:bg-[#A92831]"
+                >
+                  <RotateCcw className="h-4 w-4 text-[#E5C17B]" />
+                  <span>Play Again</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCompletionModal(false);
+                    onOpenClassicZone('intro');
+                  }}
+                  className="inline-flex flex-1 items-center justify-center gap-2 border border-[#D5A34A]/65 bg-[#182D2B] px-5 py-3 text-xs font-semibold tracking-[0.12em] text-[#F1E5CC] uppercase transition-colors hover:border-[#E5C17B] hover:bg-[#1F3A37]"
+                >
+                  <BookOpen className="h-4 w-4 text-[#E5C17B]" />
+                  <span>Lesson 6 Hub</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowCompletionModal(false)}
+                className="text-xs font-medium text-[#E5C17B]/85 underline underline-offset-4 hover:text-[#F1E5CC]"
+              >
+                Keep Exploring the Lantern Street
+              </button>
+            </div>
           </div>
         </div>
       )}

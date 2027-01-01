@@ -2,9 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight,
   BookOpen,
-  Eye,
-  EyeOff,
   GripVertical,
+  Play,
   RotateCcw,
   ShieldCheck,
   Volume2,
@@ -25,6 +24,7 @@ import {
 } from '../../data/games';
 import { LESSON_WORLDS } from '../../data/lessonWorlds';
 import { playChime, speakMandarin, stopSpeech } from '../../utils/audio';
+import { AnnotatedProse } from '../AnnotatedProse';
 import { ChineseText } from '../ChineseText';
 import { HintPlaque } from './HintPlaque';
 import { StarRow } from './StarRow';
@@ -114,7 +114,7 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
   onMistake,
 }) => {
   const [mode, setMode] = useState<BuilderMode>('challenge');
-  const [studyShowPinyin, setStudyShowPinyin] = useState(true);
+  const [hasStarted, setHasStarted] = useState(false);
   const [studyShowMeanings, setStudyShowMeanings] = useState(true);
 
   const [pIdx, setPIdx] = useState(0);
@@ -128,6 +128,7 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
   const [selectedWordId, setSelectedWordId] = useState<string | null>(null);
 
   const [checked, setChecked] = useState<null | 'correct' | 'wrong'>(null);
+  const [lastBuilt, setLastBuilt] = useState<{ zh: string; pinyin: string } | null>(null);
   const [hintLevel, setHintLevel] = useState(0);
   const [hintsUsedTotal, setHintsUsedTotal] = useState(0);
   const [solvedCount, setSolvedCount] = useState(0);
@@ -185,14 +186,23 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
   }, []);
 
   const resetSession = useCallback(
-    (nextMode?: BuilderMode) => {
+    (options?: {
+      nextMode?: BuilderMode;
+      enterGame?: boolean;
+      showIntro?: boolean;
+    }) => {
       cancelActiveDrag();
       stopSpeech();
       completedRunRef.current = false;
       recordedMistakeIdsRef.current.clear();
 
-      if (nextMode) {
-        setMode(nextMode);
+      if (options?.nextMode) {
+        setMode(options.nextMode);
+      }
+      if (options?.enterGame) {
+        setHasStarted(true);
+      } else if (options?.showIntro) {
+        setHasStarted(false);
       }
 
       setDeckByPuzzle(puzzles.map((p) => buildSentenceTileDeck(p)));
@@ -201,6 +211,7 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
       setFocusedSlotIdx(null);
       setSelectedWordId(null);
       setChecked(null);
+      setLastBuilt(null);
       setHintLevel(0);
       setHintsUsedTotal(0);
       setSolvedCount(0);
@@ -213,7 +224,7 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
   useEffect(() => {
     if (prevSignatureRef.current === puzzlesSignature) return;
     prevSignatureRef.current = puzzlesSignature;
-    resetSession();
+    resetSession({ showIntro: true });
   }, [puzzlesSignature, resetSession]);
 
   // Stop speech immediately if muted turns true
@@ -437,6 +448,7 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
     const validation = validateConstructedSentence(puzzle, slots);
     if (!validation.complete) return;
 
+    setLastBuilt({ zh: validation.builtZh, pinyin: validation.builtPinyin });
     setChecked(validation.correct ? 'correct' : 'wrong');
 
     if (validation.correct) {
@@ -487,6 +499,7 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
       setFocusedSlotIdx(null);
       setSelectedWordId(null);
       setChecked(null);
+      setLastBuilt(null);
       setHintLevel(0);
     } else if (!done) {
       setDone(true);
@@ -512,8 +525,6 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
   );
   const stars = computeStars(finalScore, maxScore);
 
-  const showPinyinOnWorkArea =
-    checked !== null || (mode === 'study' && studyShowPinyin);
   const showMeaningsOnTray =
     checked !== null || (mode === 'study' && studyShowMeanings);
   const hasDistractors = Boolean(puzzle?.distractors && puzzle.distractors.length > 0);
@@ -543,13 +554,13 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D5A34A]/30 bg-[#182D2B]/90 px-6 py-5 md:px-8">
         <div>
           <p className="text-[10px] font-semibold tracking-[0.22em] text-[#E5C17B] uppercase">
-            Carved Signboard Workshop · Drag or Tap Tiles
+            Put the Chinese words in the correct order to build a sentence
           </p>
           <div className="mt-1">
             <ChineseText
               zh="拼句长廊"
               pinyin="Pīn jù cháng láng"
-              en="Sentence Calligraphy Table"
+              en="Sentence Builder"
               size="lg"
               tone="light"
               align="left"
@@ -568,7 +579,11 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
               onClick={() => {
                 if (mode !== 'challenge') {
                   playChime('select', muted);
-                  resetSession('challenge');
+                  resetSession({
+                    nextMode: 'challenge',
+                    enterGame: hasStarted,
+                    showIntro: !hasStarted,
+                  });
                 }
               }}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold transition-colors ${
@@ -585,7 +600,11 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
               onClick={() => {
                 if (mode !== 'study') {
                   playChime('select', muted);
-                  resetSession('study');
+                  resetSession({
+                    nextMode: 'study',
+                    enterGame: hasStarted,
+                    showIntro: !hasStarted,
+                  });
                 }
               }}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold transition-colors ${
@@ -606,27 +625,146 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
         </div>
       </div>
 
-      {!done && puzzle ? (
+      {!hasStarted ? (
+        <div className="animate-scene-arrive px-6 py-7 md:px-9 md:py-8">
+          {(() => {
+            const isL6 = lessonId === 'lesson-6' || puzzles[0]?.id.startsWith('l6-');
+            const shuffledDemo = isL6
+              ? [
+                  { zh: '吃', pinyin: 'chī' },
+                  { zh: '我想', pinyin: 'wǒ xiǎng' },
+                  { zh: '包子', pinyin: 'bāozi' },
+                ]
+              : [
+                  { zh: '做', pinyin: 'zuò' },
+                  { zh: '我会', pinyin: 'wǒ huì' },
+                  { zh: '一些菜', pinyin: 'yìxiē cài' },
+                ];
+            const orderedDemo = isL6
+              ? [
+                  { zh: '我想', pinyin: 'wǒ xiǎng' },
+                  { zh: '吃', pinyin: 'chī' },
+                  { zh: '包子', pinyin: 'bāozi' },
+                ]
+              : [
+                  { zh: '我会', pinyin: 'wǒ huì' },
+                  { zh: '做', pinyin: 'zuò' },
+                  { zh: '一些菜', pinyin: 'yìxiē cài' },
+                ];
+            const demoMeaning = isL6
+              ? 'I would like steamed buns.'
+              : 'I can cook a few dishes.';
+
+            return (
+              <div className="grid gap-5 md:grid-cols-[1.4fr_1fr]">
+                <div className="silk-surface border border-[#D5A34A]/55 p-5 space-y-4">
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-semibold tracking-[0.16em] text-[#8F2028] uppercase">
+                      How to Play
+                    </p>
+                    <p className="text-sm font-medium leading-relaxed text-[#29231F]/90">
+                      Put the Chinese words in the correct order to build a sentence. Drag or tap word tiles into the numbered slots, then tap Check.
+                    </p>
+                  </div>
+
+                  {/* Canonical Visual Example */}
+                  <div className="border border-[#D5A34A]/45 bg-white/75 p-4 space-y-3">
+                    <p className="text-[10px] font-semibold tracking-[0.14em] text-[#8F5B1F] uppercase">
+                      Example · “{demoMeaning}”
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-semibold text-[#29231F]/65">
+                        Shuffled:
+                      </span>
+                      {shuffledDemo.map((tile) => (
+                        <span
+                          key={tile.zh}
+                          className="border border-[#29231F]/20 bg-[#F1E5CC] px-2.5 py-1 text-center"
+                        >
+                          <ChineseText
+                            zh={tile.zh}
+                            pinyin={tile.pinyin}
+                            size="xs"
+                            tone="dark"
+                            align="center"
+                          />
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <span className="text-[11px] font-semibold text-[#182D2B]">
+                        Correct order:
+                      </span>
+                      {orderedDemo.map((tile, idx) => (
+                        <span
+                          key={tile.zh}
+                          className="inline-flex items-center gap-1.5 border border-[#182D2B]/40 bg-[#182D2B] px-2.5 py-1"
+                        >
+                          <span className="text-[9px] font-semibold text-[#E5C17B] tabular-nums">
+                            {idx + 1}
+                          </span>
+                          <ChineseText
+                            zh={tile.zh}
+                            pinyin={tile.pinyin}
+                            size="xs"
+                            tone="light"
+                            align="center"
+                          />
+                        </span>
+                      ))}
+                      <span className="font-chinese text-base font-bold text-[#182D2B]">
+                        。
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-xs font-medium text-[#29231F]/70 tabular-nums">
+                    {puzzles.length} Sentences · Pinyin stays visible on every tile ·{' '}
+                    {mode === 'challenge'
+                      ? `Up to ${maxScore} pts`
+                      : 'Guided Practice'}
+                  </p>
+                </div>
+
+                <div className="flex flex-col justify-between border border-[#D5A34A]/45 bg-[#182D2B]/80 p-5 space-y-4">
+                  <div className="space-y-2">
+                    <p className="text-[11px] font-semibold tracking-[0.16em] text-[#E5C17B] uppercase">
+                      Selected Mode: {mode === 'challenge' ? 'Challenge' : 'Study'}
+                    </p>
+                    <p className="text-xs leading-relaxed text-[#F1E5CC]/85">
+                      {mode === 'challenge'
+                        ? 'Arrange Chinese words (with Hanzi and Pinyin) into natural Mandarin order to earn stars. Mistakes are saved to your Mistake Scroll.'
+                        : 'Practice building sentences with Hanzi, Pinyin, and optional English word glosses on every tile.'}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playChime('enter', muted);
+                      setHasStarted(true);
+                    }}
+                    className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 bg-[#8F2028] px-6 py-3 text-xs font-semibold tracking-[0.14em] text-[#F1E5CC] uppercase shadow-sm transition-colors hover:bg-[#A92831]"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                    <span>Start Building · Plaque 1</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      ) : !done && puzzle ? (
         <div className="space-y-6 px-6 py-7 md:px-9 md:py-8">
           {mode === 'study' && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-[#D5A34A] bg-[#182D2B]/70 px-4 py-2.5 text-xs text-[#F1E5CC]/85">
               <span>
-                <strong className="text-[#E5C17B]">Study Mode:</strong> Pinyin and word
-                meanings are available for guided practice (scores are not saved in Study Mode).
+                <strong className="text-[#E5C17B]">Study Mode:</strong> Hanzi, Pinyin, and word
+                meanings are displayed for guided practice (scores are not saved in Study Mode).
               </span>
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStudyShowPinyin((v) => !v)}
-                  className="inline-flex items-center gap-1.5 border border-[#D5A34A]/50 bg-[#10201E] px-2.5 py-1 text-[11px] font-medium text-[#E5C17B] hover:border-[#E5C17B]"
-                >
-                  {studyShowPinyin ? (
-                    <EyeOff className="h-3 w-3" />
-                  ) : (
-                    <Eye className="h-3 w-3" />
-                  )}
-                  <span>{studyShowPinyin ? 'Hide Pinyin' : 'Show Pinyin'}</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => setStudyShowMeanings((v) => !v)}
@@ -665,12 +803,9 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
               <p className="font-display text-lg font-semibold text-[#F1E5CC] md:text-2xl">
                 “{puzzle.english}”
               </p>
-              {mode === 'challenge' && checked === null && (
-                <p className="text-[11px] text-[#E5C17B]/75">
-                  Challenge Mode · Read the Chinese characters directly (Pinyin &amp; translation
-                  reveal after checking).
-                </p>
-              )}
+              <p className="text-[11px] text-[#E5C17B]/80">
+                Put the Chinese words below in the right order to build this sentence.
+              </p>
             </div>
           </div>
 
@@ -695,30 +830,14 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
                       Opening Slot 1 word:
                     </span>
                     <span className="inline-flex items-center gap-2 border border-[#D5A34A] bg-white px-2.5 py-1 text-[#29231F]">
-                      {mode === 'study' && studyShowPinyin ? (
-                        <ChineseText
-                          zh={firstWord.zh}
-                          pinyin={firstWord.pinyin}
-                          en={firstWord.en}
-                          size="xs"
-                          tone="dark"
-                          align="center"
-                        />
-                      ) : (
-                        <>
-                          <span
-                            lang="zh-Hans"
-                            className="font-chinese text-sm font-bold text-[#29231F]"
-                          >
-                            {firstWord.zh}
-                          </span>
-                          {firstWord.en && (
-                            <span className="text-[11px] text-[#8F5B1F]">
-                              ({firstWord.en})
-                            </span>
-                          )}
-                        </>
-                      )}
+                      <ChineseText
+                        zh={firstWord.zh}
+                        pinyin={firstWord.pinyin}
+                        en={firstWord.en}
+                        size="xs"
+                        tone="dark"
+                        align="center"
+                      />
                     </span>
                   </div>
                 )}
@@ -745,7 +864,7 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
                     tone="light"
                     align="center"
                     zhClassName="text-base leading-none"
-                    pinyinClassName="text-[8px] text-[#E5C17B]"
+                    pinyinClassName="text-[10px] text-[#E5C17B]"
                   />
                 </span>
               )}
@@ -786,24 +905,13 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
                         onPointerDown={(e) => startPointerDrag(e, word, idx)}
                         className="touch-none select-none flex w-full flex-col items-center py-1 text-center"
                       >
-                        {showPinyinOnWorkArea ? (
-                          <ChineseText
-                            zh={word.zh}
-                            pinyin={word.pinyin}
-                            size="md"
-                            tone={checked !== null ? 'light' : 'dark'}
-                            align="center"
-                          />
-                        ) : (
-                          <span
-                            lang="zh-Hans"
-                            className={`font-chinese text-lg font-bold leading-snug ${
-                              checked !== null ? 'text-[#F1E5CC]' : 'text-[#29231F]'
-                            }`}
-                          >
-                            {word.zh}
-                          </span>
-                        )}
+                        <ChineseText
+                          zh={word.zh}
+                          pinyin={word.pinyin}
+                          size="md"
+                          tone={checked !== null ? 'light' : 'dark'}
+                          align="center"
+                        />
                       </div>
                     ) : (
                       <span className="pointer-events-none text-[10px] text-[#F1E5CC]/40">
@@ -865,23 +973,14 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
                       />
                     )}
                     <span className="flex flex-col items-center text-center">
-                      {showPinyinOnWorkArea ? (
-                        <ChineseText
-                          zh={word.zh}
-                          pinyin={word.pinyin}
-                          en={showMeaningsOnTray ? word.en : undefined}
-                          size="sm"
-                          tone="dark"
-                          align="center"
-                        />
-                      ) : (
-                        <span
-                          lang="zh-Hans"
-                          className="font-chinese text-base font-bold leading-snug text-[#29231F]"
-                        >
-                          {word.zh}
-                        </span>
-                      )}
+                      <ChineseText
+                        zh={word.zh}
+                        pinyin={word.pinyin}
+                        en={showMeaningsOnTray ? word.en : undefined}
+                        size="sm"
+                        tone="dark"
+                        align="center"
+                      />
                     </span>
                   </button>
                 );
@@ -924,7 +1023,7 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
 
           {checked !== null && (
             <div className="silk-surface flex flex-col justify-between gap-4 border border-[#D5A34A] p-5 md:flex-row md:items-center">
-              <div className="space-y-1.5">
+              <div className="min-w-0 flex-1 space-y-3">
                 <p
                   className={`text-sm font-semibold ${
                     checked === 'correct' ? 'text-[#182D2B]' : 'text-[#8F2028]'
@@ -933,17 +1032,41 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
                   {checked === 'correct'
                     ? 'Crisp engraving — natural Mandarin order!'
                     : mode === 'challenge'
-                    ? 'Saved to Mistake Scroll — natural Mandarin order:'
-                    : 'Not quite — natural Mandarin order:'}
+                    ? 'Saved to Mistake Scroll — compare with the natural Mandarin order:'
+                    : 'Not quite — compare with the natural Mandarin order:'}
                 </p>
-                <ChineseText
-                  zh={puzzle.explanationZh}
-                  pinyin={puzzle.explanationPinyin}
-                  en={`${puzzle.english} — ${puzzle.explanation}`}
-                  size="md"
-                  tone="dark"
-                  align="left"
-                />
+
+                {checked === 'wrong' && lastBuilt && (
+                  <div className="border-l-2 border-[#8F2028] bg-[#8F2028]/8 px-3.5 py-2.5">
+                    <p className="mb-1 text-[10px] font-semibold tracking-[0.14em] text-[#8F2028] uppercase">
+                      Your Order
+                    </p>
+                    <ChineseText
+                      zh={lastBuilt.zh}
+                      pinyin={lastBuilt.pinyin}
+                      size="sm"
+                      tone="dark"
+                      align="left"
+                    />
+                  </div>
+                )}
+
+                <div className="border-l-2 border-[#182D2B] bg-white/75 px-3.5 py-2.5">
+                  <p className="mb-1 text-[10px] font-semibold tracking-[0.14em] text-[#182D2B] uppercase">
+                    Natural Mandarin Order
+                  </p>
+                  <ChineseText
+                    zh={puzzle.explanationZh}
+                    pinyin={puzzle.explanationPinyin}
+                    en={puzzle.english}
+                    size="md"
+                    tone="dark"
+                    align="left"
+                  />
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#29231F]/78">
+                    <AnnotatedProse text={puzzle.explanation} tone="dark" />
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -957,7 +1080,7 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
           )}
         </div>
       ) : (
-        <div className="silk-surface flex flex-col items-center space-y-5 px-6 py-10 text-center">
+        <div className="silk-surface flex flex-col items-center space-y-6 px-6 py-10 text-center">
           <div className="animate-seal-stamp flex h-16 w-16 items-center justify-center border-2 border-[#8F2028] bg-[#8F2028] text-[#F1E5CC]">
             <ChineseText
               zh="成"
@@ -966,7 +1089,7 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
               tone="light"
               align="center"
               zhClassName="text-2xl leading-none"
-              pinyinClassName="text-[9px] text-[#E5C17B]"
+              pinyinClassName="text-[10px] text-[#E5C17B]"
             />
           </div>
           {mode === 'challenge' ? (
@@ -991,9 +1114,44 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
               align="center"
             />
           )}
+
+          {/* Completed Sentences Review */}
+          <div className="w-full max-w-3xl space-y-3 border-t border-[#29231F]/12 pt-5 text-left">
+            <p className="text-center text-xs font-semibold tracking-[0.14em] text-[#8F2028] uppercase">
+              Sentences Practiced ({puzzles.length})
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {puzzles.map((p) => (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between gap-3 border border-[#D5A34A]/45 bg-white/80 p-3.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <ChineseText
+                      zh={p.explanationZh}
+                      pinyin={p.explanationPinyin}
+                      en={p.english}
+                      size="sm"
+                      tone="dark"
+                      align="left"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => speakMandarin(p.explanationZh, muted)}
+                    aria-label={`Hear ${p.explanationZh}`}
+                    className="shrink-0 border border-[#8F2028]/30 p-2 text-[#8F2028] hover:bg-[#8F2028] hover:text-[#F1E5CC]"
+                  >
+                    <Volume2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <button
             type="button"
-            onClick={() => resetSession()}
+            onClick={() => resetSession({ enterGame: true })}
             className="inline-flex items-center gap-2 bg-[#8F2028] px-6 py-3 text-xs font-semibold tracking-[0.14em] text-[#F1E5CC] hover:bg-[#A92831]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -1009,19 +1167,13 @@ export const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({
           style={{ left: dragVisual.x, top: dragVisual.y }}
           aria-hidden="true"
         >
-          {showPinyinOnWorkArea ? (
-            <ChineseText
-              zh={dragVisual.word.zh}
-              pinyin={dragVisual.word.pinyin}
-              size="sm"
-              tone="dark"
-              align="center"
-            />
-          ) : (
-            <span lang="zh-Hans" className="font-chinese text-base font-bold">
-              {dragVisual.word.zh}
-            </span>
-          )}
+          <ChineseText
+            zh={dragVisual.word.zh}
+            pinyin={dragVisual.word.pinyin}
+            size="sm"
+            tone="dark"
+            align="center"
+          />
         </div>
       )}
     </div>

@@ -77,6 +77,20 @@ export const INITIAL_L6_STORY_STATE: L6StoryState = {
   storyLog: ['Arrived on the lantern-lit shopping street before dinner.'],
 };
 
+export function createFreshL6StoryState(): L6StoryState {
+  return {
+    currentScene: 'street',
+    playerPos: { x: 240, y: 490 },
+    facing: 'right',
+    inventory: [],
+    discoveredLocations: ['street'],
+    discoveredVocab: [],
+    flags: { ...INITIAL_L6_STORY_STATE.flags },
+    metCharacters: [],
+    storyLog: ['Arrived on the lantern-lit shopping street before dinner.'],
+  };
+}
+
 export function loadL6StoryState(): L6StoryState {
   if (typeof window === 'undefined') return INITIAL_L6_STORY_STATE;
   try {

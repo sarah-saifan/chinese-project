@@ -212,7 +212,7 @@ export const CityMap: React.FC<CityMapProps> = ({
       {/* Bottom anchored destination preview plaque + mobile selector tabs */}
       <div className="relative z-20 mx-auto w-full max-w-[1440px] px-5 pb-6 pt-4 md:px-10 md:pb-8">
         {/* Compact destination tabs for effortless mobile / narrow-screen selection */}
-        <div className="mb-3 grid grid-cols-3 gap-2 lg:hidden">
+        <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:hidden">
           {CITY_DESTINATIONS.map((dest) => {
             const active = dest.id === activeId;
             return (

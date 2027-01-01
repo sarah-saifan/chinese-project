@@ -529,7 +529,7 @@ export const DISTRICTS: District[] = [
         patternPinyin: 'Subject + huì / bú huì + Verb (+ Object)',
         title: 'Modal Verb for Learned Abilities',
         explanation:
-          'Use 会 (huì) when describing skills learned through training or experience (cooking, speaking a language, writing characters). Its negative form is 不会 (bú huì, tone sandhi shifts 不 bù to rising 2nd tone bú).',
+          'Use 会 (huì) when describing skills learned through training or experience (cooking, speaking a language, writing characters). Its negative form is 不会 (bú huì) — tone sandhi shifts 不 (bù) to rising 2nd tone bú.',
         examples: [
           {
             zh: '我会做饺子，不会做中国菜。',
@@ -563,7 +563,7 @@ export const DISTRICTS: District[] = [
           { id: 'c', labelZh: '我会不做饭。', labelPinyin: 'Wǒ huì bú zuò fàn.' },
         ],
         correctOptionId: 'a',
-        explanation: '会 (huì) is always negated directly with 不 (spoken bú before 4th-tone huì).',
+        explanation: '会 (huì) is always negated directly with 不 (bù, spoken bú before 4th-tone huì).',
       },
       {
         id: 'kt-t2',

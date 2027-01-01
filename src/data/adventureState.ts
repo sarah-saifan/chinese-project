@@ -18,7 +18,8 @@ export type MistakeActivityType =
   | 'word-match'
   | 'sentence-builder'
   | 'listening'
-  | 'missions';
+  | 'missions'
+  | 'roleplay';
 
 export interface PracticeMistake {
   id: string;
@@ -449,6 +450,8 @@ export function activityLabel(type: MistakeActivityType): {
       return { zh: '听音寻灯', pinyin: 'Tīng yīn xún dēng', en: 'Listening Detective' };
     case 'missions':
       return { zh: '实景任务', pinyin: 'Shíjǐng rènwu', en: 'Interactive Missions' };
+    case 'roleplay':
+      return { zh: '角色扮演', pinyin: 'Juésè bànyǎn', en: 'Dialogue Roleplay' };
   }
 }
 

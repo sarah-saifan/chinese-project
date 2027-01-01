@@ -294,7 +294,7 @@ export const LESSON_WORLDS: Record<'lesson-5' | 'lesson-6', LessonWorldConfig> =
         hanzi: '街心书阁',
         pinyin: 'Jiēxīn shūgé',
         english: 'Grammar Study',
-        tagline: 'Master 去 + place, polite 想, and reading phone numbers with 幺 (yāo).',
+        tagline: 'Master 去 (qù) + place, polite 想 (xiǎng), and reading phone numbers with 幺 (yāo).',
         sealChar: '诀',
         sealPinyin: 'jué',
         hotspotX: 59,
@@ -384,7 +384,7 @@ export const LESSON_WORLDS: Record<'lesson-5' | 'lesson-6', LessonWorldConfig> =
       title: 'Street Life & Connecting Digits',
       zh: '东西 · 幺',
       pinyin: 'dōngxi · yāo',
-      body: 'From Tang-dynasty East and West Markets (giving us 东西 dōngxi for everyday items) to modern mobile numbers read crisply with 幺 (yāo) for “1”, Chinese commercial streets blend timeless warmth with daily convenience.',
+      body: 'From Tang-dynasty East and West Markets (giving us 东西 (dōngxi) for everyday items) to modern mobile numbers read crisply with 幺 (yāo) for “1”, Chinese commercial streets blend timeless warmth with daily convenience.',
     },
   },
 };

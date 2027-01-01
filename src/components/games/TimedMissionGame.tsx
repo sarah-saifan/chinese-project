@@ -23,9 +23,11 @@ import {
   computeStars,
   computeTimedMissionScore,
   formatChineseDate,
+  formatChineseDay,
   shuffleArray,
 } from '../../data/games';
 import { playChime, speakMandarin, stopSpeech } from '../../utils/audio';
+import { AnnotatedProse } from '../AnnotatedProse';
 import { ChineseText } from '../ChineseText';
 import { VocabIllustration } from '../VocabIllustration';
 import { HintPlaque } from './HintPlaque';
@@ -213,6 +215,11 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
   const [basketIds, setBasketIds] = useState<string[]>([]);
   const [dialed, setDialed] = useState('');
   const [outcomeFeedback, setOutcomeFeedback] = useState<string | null>(null);
+  const [lastAttempt, setLastAttempt] = useState<{
+    zh?: string;
+    pinyin?: string;
+    en: string;
+  } | null>(null);
 
   // Refs for accurate timer & single-resolution guarantees
   const remainingMsRef = useRef((rounds[0]?.timeLimitSec ?? 25) * 1000);
@@ -259,6 +266,7 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
       setSecondsLeft(limitSec);
       setResult(null);
       setOutcomeFeedback(null);
+      setLastAttempt(null);
       setHintLevel(0);
       setPaused(false);
       setStarted(autoStart);
@@ -298,6 +306,7 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
       setSecondsLeft(firstLimit);
       setResult(null);
       setOutcomeFeedback(null);
+      setLastAttempt(null);
       setHintLevel(0);
       setWonCount(0);
       setHintsUsedTotal(0);
@@ -380,6 +389,7 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
         roundResolvedRef.current = true;
         setSecondsLeft(0);
         setResult('timeout');
+        setLastAttempt({ en: 'Timed out before submitting an answer' });
         setOutcomeFeedback(
           mode === 'challenge'
             ? 'Time ran out before submitting — saved to Mistake Scroll.'
@@ -409,6 +419,7 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
         roundResolvedRef.current = true;
         clearCountdown();
         setResult('timeout');
+        setLastAttempt({ en: 'Timed out before submitting an answer' });
         setOutcomeFeedback(
           mode === 'challenge'
             ? 'Time ran out before submitting — saved to Mistake Scroll.'
@@ -461,14 +472,16 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
     if (ok) {
       setWonCount((c) => c + 1);
       setResult('won');
+      setLastAttempt({ zh: yourZh, pinyin: yourPinyin, en: yourEn });
       setOutcomeFeedback(`Completed with ${secondsLeft}s remaining!`);
       playChime('correct', muted);
     } else {
       setResult('wrong');
+      setLastAttempt({ zh: yourZh, pinyin: yourPinyin, en: yourEn });
       setOutcomeFeedback(
         mode === 'challenge'
-          ? `You answered "${yourEn}" — saved to Mistake Scroll.`
-          : `You answered "${yourEn}". Review the solution below and try again.`
+          ? `Not quite — compare your answer with the solution below (saved to Mistake Scroll).`
+          : `Not quite — review your answer and the solution below, then try again.`
       );
       playChime('wrong', muted);
       recordMistakeOnce(round, yourZh, yourPinyin, yourEn);
@@ -699,11 +712,13 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
               <ChineseText
                 zh={round.promptZh}
                 pinyin={round.promptPinyin}
-                en={round.promptEn}
                 size="lg"
                 tone="dark"
                 align="center"
               />
+              <p className="max-w-lg text-xs leading-relaxed text-[#29231F]/78 md:text-sm">
+                <AnnotatedProse text={round.promptEn} tone="dark" />
+              </p>
               <p className="max-w-md text-xs text-[#29231F]/72">
                 {mode === 'challenge'
                   ? `Challenge Mode · ${rounds.length} timed rounds (${round.timeLimitSec}s for round 1). Answers are hidden until you submit.`
@@ -747,11 +762,13 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
                   <ChineseText
                     zh={round.promptZh}
                     pinyin={round.promptPinyin}
-                    en={round.promptEn}
                     size="md"
                     tone="dark"
                     align="left"
                   />
+                  <p className="text-xs leading-relaxed text-[#29231F]/78 md:text-sm">
+                    <AnnotatedProse text={round.promptEn} tone="dark" />
+                  </p>
                   {result === null && (
                     <HintPlaque
                       buttonLabel={
@@ -763,7 +780,9 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
                       maxHints={1}
                       onRequestHint={handleRequestHint}
                     >
-                      <p>{round.hintEn}</p>
+                      <p>
+                        <AnnotatedProse text={round.hintEn} tone="dark" />
+                      </p>
                     </HintPlaque>
                   )}
                 </div>
@@ -807,7 +826,7 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
                         tone="dark"
                         align="left"
                         zhClassName="text-[11px] leading-none"
-                        pinyinClassName="text-[8px] text-[#8F5B1F]"
+                        pinyinClassName="text-[10px] text-[#8F5B1F]"
                       />
                     </div>
                     <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -869,7 +888,7 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
                         tone="dark"
                         align="left"
                         zhClassName="text-[11px] leading-none"
-                        pinyinClassName="text-[8px] text-[#8F5B1F]"
+                        pinyinClassName="text-[10px] text-[#8F5B1F]"
                       />
                     </div>
                     <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
@@ -877,6 +896,7 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
                         const active = selDay === d;
                         const showZhGuide = mode === 'study' || result !== null;
                         const isTargetDay = result !== null && d === round.targetDay;
+                        const dayInfo = formatChineseDay(d);
                         return (
                           <button
                             key={d}
@@ -884,9 +904,12 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
                             disabled={interactionsLocked}
                             onClick={() => {
                               playChime('select', muted);
+                              if (showZhGuide) {
+                                speakMandarin(dayInfo.zh, muted);
+                              }
                               setSelDay(d);
                             }}
-                            className={`border py-3 text-center transition-colors disabled:cursor-default ${
+                            className={`border py-2.5 px-1 text-center transition-colors disabled:cursor-default ${
                               isTargetDay
                                 ? 'border-[#182D2B] bg-[#182D2B] text-[#E5C17B]'
                                 : active
@@ -896,8 +919,9 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
                           >
                             {showZhGuide ? (
                               <ChineseText
-                                zh={`${d}号`}
-                                pinyin={`${d} hào`}
+                                zh={dayInfo.zh}
+                                pinyin={dayInfo.py}
+                                en={`${d}`}
                                 size="xs"
                                 tone={active || isTargetDay ? 'light' : 'dark'}
                                 align="center"
@@ -1028,25 +1052,19 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
                       <p className="text-[11px] font-medium tracking-[0.14em] text-[#E5C17B] uppercase">
                         Spoken Number Clue
                       </p>
-                      <div className="mt-2">
-                        {mode === 'study' || result !== null ? (
-                          <ChineseText
-                            zh={round.spokenDisplayZh}
-                            pinyin={round.spokenDisplayPinyin}
-                            en={result !== null ? `Number: ${round.targetDigits}` : undefined}
-                            size="lg"
-                            tone="light"
-                            align="left"
-                          />
-                        ) : (
-                          <div className="space-y-1">
-                            <p lang="zh-Hans" className="font-chinese text-2xl font-bold text-[#F1E5CC]">
-                              {round.spokenDisplayZh}
-                            </p>
-                            <p className="text-xs text-[#E5C17B]/80">
-                              Read the Chinese digits or replay audio, then dial below.
-                            </p>
-                          </div>
+                      <div className="mt-2 space-y-1.5">
+                        <ChineseText
+                          zh={round.spokenDisplayZh}
+                          pinyin={round.spokenDisplayPinyin}
+                          en={result !== null ? `Number: ${round.targetDigits}` : undefined}
+                          size="lg"
+                          tone="light"
+                          align="left"
+                        />
+                        {mode === 'challenge' && result === null && (
+                          <p className="text-xs text-[#E5C17B]/80">
+                            Read the Chinese digits or replay audio, then dial below.
+                          </p>
                         )}
                       </div>
                     </div>
@@ -1096,7 +1114,7 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
                                   tone="dark"
                                   align="center"
                                   zhClassName="text-[10px] leading-none mt-0.5"
-                                  pinyinClassName="text-[8px] text-[#8F5B1F]"
+                                  pinyinClassName="text-[10px] text-[#8F5B1F]"
                                 />
                               )}
                             </div>
@@ -1132,18 +1150,44 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
               {result !== null && (
                 <div className="space-y-4 border-t border-[#29231F]/15 pt-5">
                   {answerMeta && (
-                    <div className="border-l-2 border-[#D5A34A] bg-white/75 px-4 py-3">
-                      <p className="mb-1 text-[10px] font-semibold tracking-[0.14em] text-[#8F5B1F] uppercase">
-                        Mission Solution
-                      </p>
-                      <ChineseText
-                        zh={answerMeta.zh}
-                        pinyin={answerMeta.pinyin}
-                        en={answerMeta.en}
-                        size="md"
-                        tone="dark"
-                        align="left"
-                      />
+                    <div
+                      className={`grid gap-3 ${
+                        result !== 'won' && lastAttempt ? 'md:grid-cols-2' : ''
+                      }`}
+                    >
+                      {result !== 'won' && lastAttempt && (
+                        <div className="border-l-2 border-[#8F2028] bg-[#8F2028]/8 px-4 py-3">
+                          <p className="mb-1 text-[10px] font-semibold tracking-[0.14em] text-[#8F2028] uppercase">
+                            Your Answer
+                          </p>
+                          {lastAttempt.zh && lastAttempt.pinyin ? (
+                            <ChineseText
+                              zh={lastAttempt.zh}
+                              pinyin={lastAttempt.pinyin}
+                              en={lastAttempt.en}
+                              size="md"
+                              tone="dark"
+                              align="left"
+                            />
+                          ) : (
+                            <p className="text-sm font-medium text-[#29231F]">{lastAttempt.en}</p>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="border-l-2 border-[#D5A34A] bg-white/75 px-4 py-3">
+                        <p className="mb-1 text-[10px] font-semibold tracking-[0.14em] text-[#8F5B1F] uppercase">
+                          Mission Solution
+                        </p>
+                        <ChineseText
+                          zh={answerMeta.zh}
+                          pinyin={answerMeta.pinyin}
+                          en={answerMeta.en}
+                          size="md"
+                          tone="dark"
+                          align="left"
+                        />
+                      </div>
                     </div>
                   )}
 
@@ -1193,7 +1237,7 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
             </div>
           )
         ) : (
-          <div className="flex flex-col items-center space-y-4 py-8 text-center">
+          <div className="flex flex-col items-center space-y-5 py-8 text-center">
             {mode === 'challenge' && <StarRow stars={stars} size="lg" />}
             <ChineseText
               zh="挑战完成！"
@@ -1207,6 +1251,47 @@ export const TimedMissionGame: React.FC<TimedMissionGameProps> = ({
               tone="dark"
               align="center"
             />
+
+            {/* Mission Solutions Review */}
+            <div className="w-full max-w-3xl space-y-3 border-t border-[#29231F]/12 pt-5 text-left">
+              <p className="text-center text-xs font-semibold tracking-[0.14em] text-[#8F2028] uppercase">
+                Missions Reviewed ({rounds.length})
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {rounds.map((r) => {
+                  const meta = getRoundAnswerMeta(r);
+                  return (
+                    <div
+                      key={r.id}
+                      className="flex items-center justify-between gap-3 border border-[#D5A34A]/45 bg-white/80 p-3.5"
+                    >
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <p className="text-[10px] font-semibold tracking-wider text-[#8F5B1F] uppercase">
+                          {r.titleEn}
+                        </p>
+                        <ChineseText
+                          zh={meta.zh}
+                          pinyin={meta.pinyin}
+                          en={meta.en}
+                          size="sm"
+                          tone="dark"
+                          align="left"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => speakMandarin(r.audioZh, muted)}
+                        aria-label={`Hear ${r.titleEn}`}
+                        className="shrink-0 border border-[#8F2028]/30 p-2 text-[#8F2028] hover:bg-[#8F2028] hover:text-[#F1E5CC]"
+                      >
+                        <Volume2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="flex flex-wrap items-center justify-center gap-3">
               {mode === 'study' && (
                 <button

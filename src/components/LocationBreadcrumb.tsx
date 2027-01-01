@@ -6,6 +6,13 @@ interface LocationBreadcrumbProps {
   currentZh: string;
   currentPinyin: string;
   currentEn: string;
+  onCurrentClick?: () => void;
+  midLocation?: {
+    zh: string;
+    pinyin: string;
+    en: string;
+    onClick?: () => void;
+  };
   subLocation?: {
     zh: string;
     pinyin: string;
@@ -19,6 +26,8 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
   currentZh,
   currentPinyin,
   currentEn,
+  onCurrentClick,
+  midLocation,
   subLocation,
   onReturnToCity,
 }) => {
@@ -60,11 +69,11 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
 
         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#D5A34A]/65" aria-hidden="true" />
 
-        {subLocation ? (
+        {midLocation || subLocation ? (
           <>
             <button
               type="button"
-              onClick={subLocation.onBack}
+              onClick={onCurrentClick ?? subLocation?.onBack}
               className="text-left transition-opacity hover:opacity-100 opacity-85"
             >
               <ChineseText
@@ -79,18 +88,58 @@ export const LocationBreadcrumb: React.FC<LocationBreadcrumbProps> = ({
                 enClassName="text-[9px] text-[#F1E5CC]/70 leading-none"
               />
             </button>
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#D5A34A]/65" aria-hidden="true" />
-            <ChineseText
-              zh={subLocation.zh}
-              pinyin={subLocation.pinyin}
-              en={subLocation.en}
-              size="xs"
-              tone="light"
-              align="left"
-              zhClassName="text-[11px] text-[#E5C17B] leading-none"
-              pinyinClassName="text-[9px] text-[#E5C17B]/90 leading-none"
-              enClassName="text-[9px] text-[#F1E5CC]/85 leading-none"
-            />
+            {midLocation && (
+              <>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#D5A34A]/65" aria-hidden="true" />
+                {midLocation.onClick ? (
+                  <button
+                    type="button"
+                    onClick={midLocation.onClick}
+                    className="text-left transition-opacity hover:opacity-100 opacity-85"
+                  >
+                    <ChineseText
+                      zh={midLocation.zh}
+                      pinyin={midLocation.pinyin}
+                      en={midLocation.en}
+                      size="xs"
+                      tone="light"
+                      align="left"
+                      zhClassName="text-[11px] leading-none"
+                      pinyinClassName="text-[9px] text-[#E5C17B]/90 leading-none"
+                      enClassName="text-[9px] text-[#F1E5CC]/70 leading-none"
+                    />
+                  </button>
+                ) : (
+                  <ChineseText
+                    zh={midLocation.zh}
+                    pinyin={midLocation.pinyin}
+                    en={midLocation.en}
+                    size="xs"
+                    tone="light"
+                    align="left"
+                    zhClassName="text-[11px] text-[#E5C17B] leading-none"
+                    pinyinClassName="text-[9px] text-[#E5C17B]/90 leading-none"
+                    enClassName="text-[9px] text-[#F1E5CC]/85 leading-none"
+                  />
+                )}
+              </>
+            )}
+            {subLocation && (
+              <>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#D5A34A]/65" aria-hidden="true" />
+                <ChineseText
+                  zh={subLocation.zh}
+                  pinyin={subLocation.pinyin}
+                  en={subLocation.en}
+                  size="xs"
+                  tone="light"
+                  align="left"
+                  zhClassName="text-[11px] text-[#E5C17B] leading-none"
+                  pinyinClassName="text-[9px] text-[#E5C17B]/90 leading-none"
+                  enClassName="text-[9px] text-[#F1E5CC]/85 leading-none"
+                />
+              </>
+            )}
           </>
         ) : (
           <ChineseText

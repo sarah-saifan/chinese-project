@@ -5,8 +5,6 @@ import {
   BookOpen,
   Check,
   Ear,
-  Eye,
-  EyeOff,
   Lock,
   RotateCcw,
   ShieldCheck,
@@ -29,6 +27,7 @@ import {
   speakMandarinWithEvents,
   stopSpeech,
 } from '../../utils/audio';
+import { AnnotatedProse } from '../AnnotatedProse';
 import { ChineseText } from '../ChineseText';
 import { VocabIllustration } from '../VocabIllustration';
 import { HintPlaque } from './HintPlaque';
@@ -65,7 +64,6 @@ export const ListeningDetectiveGame: React.FC<ListeningDetectiveGameProps> = ({
   const [done, setDone] = useState(false);
   const [isPlayingWave, setIsPlayingWave] = useState(false);
   const [activePlaybackRate, setActivePlaybackRate] = useState<number | null>(null);
-  const [studyShowTranscript, setStudyShowTranscript] = useState(false);
   const [audioNotice, setAudioNotice] = useState<string | null>(null);
   const [speechStatus, setSpeechStatus] = useState<SpeechVoiceStatus>(() =>
     getChineseSpeechStatus()
@@ -95,7 +93,6 @@ export const ListeningDetectiveGame: React.FC<ListeningDetectiveGameProps> = ({
       setHintLevel(0);
       setScore(0);
       setDone(false);
-      setStudyShowTranscript(false);
       setAudioNotice(null);
       recordedMistakeIdsRef.current.clear();
       completedRunRef.current = false;
@@ -248,7 +245,6 @@ export const ListeningDetectiveGame: React.FC<ListeningDetectiveGameProps> = ({
       setPendingId(null);
       setSubmittedId(null);
       setHintLevel(0);
-      setStudyShowTranscript(false);
       setAudioNotice(null);
     } else if (!done) {
       setDone(true);
@@ -273,8 +269,7 @@ export const ListeningDetectiveGame: React.FC<ListeningDetectiveGameProps> = ({
       : null;
   const activeFallbackBanner = audioNotice || voiceUnavailableNotice;
 
-  const transcriptVisible =
-    isSubmitted || (mode === 'study' && studyShowTranscript);
+  const transcriptVisible = isSubmitted || mode === 'study';
 
   return (
     <div className="overflow-hidden border border-[#D5A34A]/60 bg-[#0E1A18] shadow-2xl">
@@ -365,8 +360,9 @@ export const ListeningDetectiveGame: React.FC<ListeningDetectiveGameProps> = ({
             <div className="space-y-6">
               {mode === 'study' && (
                 <div className="border-l-2 border-[#D5A34A] bg-[#182D2B]/70 px-4 py-2.5 text-xs text-[#F1E5CC]/85">
-                  <strong className="text-[#E5C17B]">Study Mode:</strong> Character clues and
-                  transcript previews are enabled for practice (scores are not saved in Study Mode).
+                  <strong className="text-[#E5C17B]">Study Mode:</strong> Hanzi, Pinyin,
+                  transcripts, and audio clues are displayed for guided practice (scores are not
+                  saved in Study Mode).
                 </div>
               )}
 
@@ -468,50 +464,16 @@ export const ListeningDetectiveGame: React.FC<ListeningDetectiveGameProps> = ({
                     </div>
                   )}
 
-                  {/* Transcript Section: locked in Challenge Mode until submission */}
-                  {!isSubmitted ? (
-                    mode === 'challenge' ? (
-                      <div className="inline-flex items-center gap-1.5 text-[11px] text-[#E5C17B]/70">
-                        <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Transcript unlocks after you submit your answer</span>
-                      </div>
-                    ) : (
-                      <div className="flex flex-col items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setStudyShowTranscript((v) => !v)}
-                          className="inline-flex items-center gap-1.5 text-[11px] text-[#E5C17B]/85 underline-offset-4 hover:underline"
-                        >
-                          {studyShowTranscript ? (
-                            <>
-                              <EyeOff className="h-3.5 w-3.5" />
-                              <span>Hide Transcript</span>
-                            </>
-                          ) : (
-                            <>
-                              <Eye className="h-3.5 w-3.5" />
-                              <span>Preview Transcript (Study Mode)</span>
-                            </>
-                          )}
-                        </button>
-                        {transcriptVisible && (
-                          <div className="mt-1 w-full border-t border-[#D5A34A]/25 pt-3">
-                            <ChineseText
-                              zh={current.transcriptZh}
-                              pinyin={current.transcriptPinyin}
-                              en={current.english}
-                              size="md"
-                              tone="light"
-                              align="center"
-                            />
-                          </div>
-                        )}
-                      </div>
-                    )
+                  {/* Transcript Section: locked in Challenge Mode until submission, always visible in Study Mode */}
+                  {!transcriptVisible ? (
+                    <div className="inline-flex items-center gap-1.5 text-[11px] text-[#E5C17B]/70">
+                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Transcript unlocks after you submit your answer</span>
+                    </div>
                   ) : (
                     <div className="mt-1 w-full border-t border-[#D5A34A]/25 pt-3">
                       <p className="mb-1.5 text-[10px] font-semibold tracking-[0.16em] text-[#E5C17B]/80 uppercase">
-                        Full Audio Transcript
+                        {isSubmitted ? 'Full Audio Transcript' : 'Spoken Clue Transcript (Study Mode)'}
                       </p>
                       <ChineseText
                         zh={current.transcriptZh}
@@ -714,7 +676,7 @@ export const ListeningDetectiveGame: React.FC<ListeningDetectiveGameProps> = ({
                     )}
 
                     <p className="text-xs leading-relaxed text-[#29231F]/85">
-                      {current.explanation}
+                      <AnnotatedProse text={current.explanation} tone="dark" />
                     </p>
                   </div>
 
@@ -730,7 +692,7 @@ export const ListeningDetectiveGame: React.FC<ListeningDetectiveGameProps> = ({
               )}
             </div>
           ) : (
-            <div className="silk-surface flex flex-col items-center space-y-4 py-10 text-center">
+            <div className="silk-surface flex flex-col items-center space-y-5 px-6 py-10 text-center">
               <div className="animate-seal-stamp flex h-16 w-16 items-center justify-center border-2 border-[#182D2B] bg-[#182D2B] text-[#E5C17B]">
                 <ChineseText
                   zh="听"
@@ -739,7 +701,7 @@ export const ListeningDetectiveGame: React.FC<ListeningDetectiveGameProps> = ({
                   tone="light"
                   align="center"
                   zhClassName="text-2xl leading-none"
-                  pinyinClassName="text-[9px] text-[#E5C17B]"
+                  pinyinClassName="text-[10px] text-[#E5C17B]"
                 />
               </div>
               {mode === 'challenge' && <StarRow stars={stars} size="lg" />}
@@ -755,6 +717,41 @@ export const ListeningDetectiveGame: React.FC<ListeningDetectiveGameProps> = ({
                 tone="dark"
                 align="center"
               />
+
+              {/* Casebook Review */}
+              <div className="w-full max-w-3xl space-y-3 border-t border-[#29231F]/12 pt-5 text-left">
+                <p className="text-center text-xs font-semibold tracking-[0.14em] text-[#8F2028] uppercase">
+                  Listening Cases Reviewed ({prompts.length})
+                </p>
+                <div className="grid gap-3">
+                  {prompts.map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between gap-3 border border-[#D5A34A]/45 bg-white/80 p-3.5"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <ChineseText
+                          zh={p.transcriptZh}
+                          pinyin={p.transcriptPinyin}
+                          en={p.english}
+                          size="sm"
+                          tone="dark"
+                          align="left"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => speakMandarinWithEvents(p.audioZh, muted)}
+                        aria-label={`Hear ${p.transcriptZh}`}
+                        className="shrink-0 border border-[#8F2028]/30 p-2 text-[#8F2028] hover:bg-[#8F2028] hover:text-[#F1E5CC]"
+                      >
+                        <Volume2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex flex-wrap items-center justify-center gap-3">
                 {mode === 'study' && (
                   <button

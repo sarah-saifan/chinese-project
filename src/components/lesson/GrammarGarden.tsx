@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { ArrowRight, Check, Volume2 } from 'lucide-react';
 import { LessonWorldConfig } from '../../data/lessonWorlds';
 import { playChime, speakMandarin } from '../../utils/audio';
+import { AnnotatedProse } from '../AnnotatedProse';
 import { ChineseText } from '../ChineseText';
+import { SourceBadge } from '../SourceBadge';
+import { TextbookGrammarArchive } from './TextbookArchiveSection';
 
 interface GrammarGardenProps {
   lesson: LessonWorldConfig;
@@ -79,6 +82,18 @@ export const GrammarGarden: React.FC<GrammarGardenProps> = ({
         )}
       </div>
 
+      {/* Original Textbook Grammar & Reference Tables */}
+      <TextbookGrammarArchive lessonId={lesson.id} muted={muted} />
+
+      {/* Additional Learning Support Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D5A34A]/30 pt-6">
+        <SourceBadge
+          kind="additional"
+          tone="light"
+          label="Additional Learning Support · Visual Guides & Story Examples"
+        />
+      </div>
+
       {/* Lesson-Specific Visual Study Interactive */}
       {!isLesson6 ? (
         /* Lesson 5 Visual Date Order Pavilion */
@@ -92,10 +107,10 @@ export const GrammarGarden: React.FC<GrammarGardenProps> = ({
 
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
-              { zh: '年', pinyin: 'nián', en: 'Year', ex: '2026年 (èr líng èr liù nián)' },
-              { zh: '月', pinyin: 'yuè', en: 'Month', ex: '十月 (shí yuè)' },
-              { zh: '号 / 日', pinyin: 'hào / rì', en: 'Date', ex: '十二号 (shí’èr hào)' },
-              { zh: '星期', pinyin: 'xīngqī', en: 'Weekday', ex: '星期日 (xīngqīrì)' },
+              { zh: '年', pinyin: 'nián', en: 'Year', exZh: '2026年', exPinyin: 'èr líng èr liù nián' },
+              { zh: '月', pinyin: 'yuè', en: 'Month', exZh: '十月', exPinyin: 'shí yuè' },
+              { zh: '号 / 日', pinyin: 'hào / rì', en: 'Date', exZh: '十二号', exPinyin: 'shí’èr hào' },
+              { zh: '星期', pinyin: 'xīngqī', en: 'Weekday', exZh: '星期日', exPinyin: 'xīngqīrì' },
             ].map((block, i) => (
               <div
                 key={i}
@@ -110,7 +125,16 @@ export const GrammarGarden: React.FC<GrammarGardenProps> = ({
                   align="center"
                   pinyinClassName="text-[#8F5B1F]"
                 />
-                <span className="mt-2 text-[11px] text-[#29231F]/65">{block.ex}</span>
+                <ChineseText
+                  zh={block.exZh}
+                  pinyin={block.exPinyin}
+                  size="xs"
+                  tone="dark"
+                  align="center"
+                  className="mt-2.5 border-t border-[#D5A34A]/25 pt-2"
+                  zhClassName="text-xs font-semibold text-[#29231F]/80"
+                  pinyinClassName="text-[10px] text-[#8F5B1F]"
+                />
               </div>
             ))}
           </div>
@@ -124,7 +148,7 @@ export const GrammarGarden: React.FC<GrammarGardenProps> = ({
                 Interactive Pronunciation · Digits Aloud
               </p>
               <p className="mt-1 text-sm text-[#29231F]/78">
-                Click any digit below to hear how mobile numbers read “1” as yāo (幺).
+                Click any digit below to hear how mobile numbers read “1” as “yāo”.
               </p>
             </div>
             <button
@@ -179,10 +203,21 @@ export const GrammarGarden: React.FC<GrammarGardenProps> = ({
           </div>
 
           {PHONE_DIGITS[selectedDigitIdx]?.note && (
-            <p className="mt-3 text-xs font-medium text-[#8F2028]">
-              {PHONE_DIGITS[selectedDigitIdx].digit} → {PHONE_DIGITS[selectedDigitIdx].zh} (
-              {PHONE_DIGITS[selectedDigitIdx].pinyin}): {PHONE_DIGITS[selectedDigitIdx].note}
-            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium text-[#8F2028]">
+              <span>{PHONE_DIGITS[selectedDigitIdx].digit} →</span>
+              <ChineseText
+                zh={PHONE_DIGITS[selectedDigitIdx].zh}
+                pinyin={PHONE_DIGITS[selectedDigitIdx].pinyin}
+                size="xs"
+                tone="dark"
+                align="center"
+                zhClassName="text-xs font-bold text-[#8F2028] leading-none"
+                pinyinClassName="text-[10px] text-[#8F5B1F]"
+              />
+              <span>
+                · <AnnotatedProse text={PHONE_DIGITS[selectedDigitIdx].note} tone="dark" />
+              </span>
+            </div>
           )}
         </div>
       )}
@@ -208,7 +243,7 @@ export const GrammarGarden: React.FC<GrammarGardenProps> = ({
                 {point.title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#29231F]/80">
-                {point.explanation}
+                <AnnotatedProse text={point.explanation} tone="dark" />
               </p>
             </div>
 
@@ -259,7 +294,7 @@ export const GrammarGarden: React.FC<GrammarGardenProps> = ({
               {lesson.culturalHighlight.title}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#F1E5CC]/84">
-              {lesson.culturalHighlight.body}
+              <AnnotatedProse text={lesson.culturalHighlight.body} tone="light" />
             </p>
           </div>
 

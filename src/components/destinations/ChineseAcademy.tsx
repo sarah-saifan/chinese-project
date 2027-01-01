@@ -24,6 +24,7 @@ interface ChineseAcademyProps {
   muted: boolean;
   adventure: AdventureState;
   initialTab?: AcademyTab;
+  navigationNonce?: number;
   onReturnToCity: () => void;
   onNavigateDestination: (id: MainDestinationId) => void;
   onZoneComplete: (zoneKey: string) => void;
@@ -41,6 +42,7 @@ export const ChineseAcademy: React.FC<ChineseAcademyProps> = ({
   muted,
   adventure,
   initialTab = 'lessons',
+  navigationNonce = 0,
   onReturnToCity,
   onNavigateDestination,
   onZoneComplete,
@@ -69,6 +71,14 @@ export const ChineseAcademy: React.FC<ChineseAcademyProps> = ({
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
+
+  useEffect(() => {
+    if (navigationNonce > 0) {
+      setActiveLessonId(null);
+      setActiveTab(initialTab);
+      setScores(loadGameScores());
+    }
+  }, [navigationNonce, initialTab]);
 
   useEffect(() => {
     try {
@@ -253,11 +263,13 @@ export const ChineseAcademy: React.FC<ChineseAcademyProps> = ({
                     <ChineseText
                       zh={tab.zh}
                       pinyin={tab.pinyin}
+                      en={tab.en}
                       size="xs"
                       tone="inherit"
                       align="left"
                       zhClassName="text-xs leading-none"
                       pinyinClassName="text-[9px] text-[#E5C17B] leading-tight"
+                      enClassName="text-[10px] text-[#F1E5CC]/82 leading-tight"
                     />
                     {tab.badge !== undefined && (
                       <span className="ml-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E5C17B] px-1 text-[10px] font-bold text-[#10201E]">
